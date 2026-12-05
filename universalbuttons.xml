@@ -13,6 +13,7 @@
     <files>
         <folder plugin="universalbuttons">services</folder>
         <folder>src</folder>
+        <folder>layouts</folder>
         <folder>language</folder>
 
     </files>
@@ -22,7 +23,7 @@
 
 
 	<config>
-		<fields name="params">
+		<fields name="params" addfieldprefix="Tazzios\Plugin\EditorsXtd\UniversalButtons\Field">
 			<fieldset name="basic">
 				<field name="buttons" type="subform" multiple="true" min="0" max="50"
 					label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONS_DESC">
@@ -51,7 +52,7 @@
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPHEIGHT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPSIZE_DESC" />
 						<field name="code" type="textarea" default="" rows="6" filter="raw" showon="style:1"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_CODE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_CODE_DESC" />
-						<field name="variables" type="subform" multiple="true" min="0" max="20" showon="style:1"
+						<field name="variables" type="collapsiblesubform" multiple="true" min="0" max="20" showon="style:1"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLES_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLES_DESC">
 							<form>
 								<field name="Variablelabel" type="text" default="" maxlength="200"
