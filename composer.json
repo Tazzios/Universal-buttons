@@ -1,0 +1,11 @@
+{
+    "name": "tazzios/universal-buttons",
+    "description": "Joomla editor button plugin",
+    "license": "GPL-3.0-or-later",
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

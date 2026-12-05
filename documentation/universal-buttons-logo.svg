@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="525" viewBox="0 0 1200 525">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f5c94"/>
+      <stop offset="1" stop-color="#123a66"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0a2340" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="525" fill="url(#bg)"/>
+  <circle cx="1080" cy="60" r="160" fill="#ffffff" fill-opacity="0.13"/>
+  <circle cx="1130" cy="480" r="110" fill="#ffffff" fill-opacity="0.10"/>
+
+  <!-- Editor card -->
+  <g filter="url(#shadow)">
+    <rect x="110" y="150" width="380" height="225" rx="22" fill="#ffffff"/>
+  </g>
+
+  <!-- Toolbar -->
+  <line x1="110" y1="222" x2="490" y2="222" stroke="#e3ecf5" stroke-width="2"/>
+
+  <!-- Button 1: user -->
+  <rect x="138" y="170" width="64" height="38" rx="9" fill="#e3ecf5"/>
+  <circle cx="170" cy="182" r="6.5" fill="#9fb8d0"/>
+  <path d="M158 200 a12 10 0 0 1 24 0 z" fill="#9fb8d0"/>
+
+  <!-- Button 2: speech bubble (active) -->
+  <rect x="214" y="170" width="64" height="38" rx="9" fill="#1f5c94"/>
+  <path d="M233 178 h26 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-14 l-7 6 v-6 h-5 a4 4 0 0 1 -4 -4 v-12 a4 4 0 0 1 4 -4 z" fill="#ffffff"/>
+
+  <!-- Button 3: pencil -->
+  <rect x="290" y="170" width="64" height="38" rx="9" fill="#e3ecf5"/>
+  <path d="M313 201 l3 -10 l15 -15 l7 7 l-15 15 z" fill="#9fb8d0"/>
+
+  <!-- Mouse pointer on the active button -->
+  <path d="M258 192 l0 30 l7.5 -7 l5.5 12 l6 -2.6 l-5.5 -12 l10 -0.4 z" fill="#ffffff" stroke="#123a66" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Text lines -->
+  <rect x="138" y="248" width="300" height="11" rx="5.5" fill="#c8d6e3"/>
+  <rect x="138" y="276" width="236" height="11" rx="5.5" fill="#c8d6e3"/>
+
+  <!-- Inserted tag -->
+  <rect x="138" y="304" width="132" height="40" rx="10" fill="#d6ecfb"/>
+  <text x="204" y="332" text-anchor="middle" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="24" font-weight="700" fill="#1f5c94">{ … }</text>
+  <rect x="284" y="318" width="96" height="11" rx="5.5" fill="#1f5c94"/>
+
+  <!-- Title -->
+  <text font-family="DejaVu Sans, Verdana, Segoe UI, sans-serif" font-weight="700" font-size="84">
+    <tspan x="560" y="250" fill="#ffffff">Universal</tspan>
+    <tspan x="560" y="345" fill="#7cc8ff">Buttons</tspan>
+  </text>
+  <text x="563" y="398" font-family="DejaVu Sans, Verdana, Segoe UI, sans-serif" font-size="26" fill="#dbe8f5">Build your own editor buttons</text>
+</svg>

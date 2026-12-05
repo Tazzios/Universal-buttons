@@ -1,0 +1,351 @@
+<?php
+use Joomla\CMS\FakeApplication;
+use Joomla\CMS\FakeEvent;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+use Joomla\Database\FakeDatabase;
+use Joomla\Registry\Registry;
+use PHPUnit\Framework\TestCase;
+use Tazzios\Plugin\EditorsXtd\UniversalButtons\Extension\UniversalButtons;
+
+final class UniversalButtonsTest extends TestCase
+{
+	private $app;
+
+	protected function setUp(): void
+	{
+		$this->app    = new FakeApplication();
+		Uri::$rootPath = '';
+		Text::$scripts = array();
+	}
+
+	private function plugin(array $buttons)
+	{
+		$plugin = new UniversalButtons(array('params' => new Registry(array('buttons' => $buttons))));
+		$plugin->setApplication($this->app);
+
+		return $plugin;
+	}
+
+	private function popup(array $overrides = array())
+	{
+		return (object) array_merge(array(
+			'Buttonlabel' => 'Help', 'Buttonicon' => 'help', 'usergroups' => array(), 'style' => '0',
+			'url' => 'index.php?option=com_content', 'Componentonly' => '1', 'popupwidth' => '800', 'popupheight' => '600',
+		), $overrides);
+	}
+
+	private function dialog(array $overrides = array())
+	{
+		return (object) array_merge(array(
+			'Buttonlabel' => 'Demo', 'Buttonicon' => 'comment', 'usergroups' => array(), 'style' => '1',
+			'code' => 'Hello %1', 'variables' => array((object) array('Variablelabel' => 'Name', 'variabledefault' => 'World')),
+		), $overrides);
+	}
+
+	// --- isAuthorised ---------------------------------------------------
+
+	public function testNoGroupsMeansEveryone(): void
+	{
+		$this->assertTrue(UniversalButtons::isAuthorised(array(1), array()));
+		$this->assertTrue(UniversalButtons::isAuthorised(array(1), null));
+	}
+
+	public function testMatchingGroupIsAuthorised(): void
+	{
+		$this->assertTrue(UniversalButtons::isAuthorised(array(1, 8), array('8')));
+	}
+
+	public function testOtherGroupIsNotAuthorised(): void
+	{
+		$this->assertFalse(UniversalButtons::isAuthorised(array(1, 2), array('8')));
+	}
+
+	// --- popup url / options -------------------------------------------
+
+	public function testPopupUrlAddsTmplWithQuestionMark(): void
+	{
+		$this->assertSame('index.php?tmpl=component', UniversalButtons::buildPopupUrl('index.php', true));
+	}
+
+	public function testPopupUrlAddsTmplWithAmpersand(): void
+	{
+		$this->assertSame('index.php?a=1&tmpl=component', UniversalButtons::buildPopupUrl('index.php?a=1', true));
+	}
+
+	public function testPopupUrlUnchangedWithoutComponentOnly(): void
+	{
+		$this->assertSame('index.php?a=1', UniversalButtons::buildPopupUrl('index.php?a=1', false));
+	}
+
+	public function testRelativeUrlStripsLeadingSlash(): void
+	{
+		$this->assertSame('home', UniversalButtons::relativeUrl('/home', ''));
+		$this->assertSame('home', UniversalButtons::relativeUrl('/home', '/test'));
+		$this->assertSame('index.php?a=1', UniversalButtons::relativeUrl('index.php?a=1', '/test'));
+	}
+
+	public function testRelativeUrlStripsSitePath(): void
+	{
+		$this->assertSame('home', UniversalButtons::relativeUrl('/test/home', '/test'));
+		$this->assertSame('', UniversalButtons::relativeUrl('/test', '/test'));
+		// Only a whole path segment counts as the site path
+		$this->assertSame('testing/home', UniversalButtons::relativeUrl('/testing/home', '/test'));
+	}
+
+	public function testPopupOptionsCastSizesToInt(): void
+	{
+		$this->assertSame(array(
+			'popupType' => 'iframe', 'src' => 'x', 'width' => 'min(800px, 96vw)', 'height' => 'min(1px, 90vh)',
+		), UniversalButtons::buildPopupOptions('x', '800}}alert(1)', 'abc'));
+	}
+
+	// --- buildButtons ---------------------------------------------------
+
+	public function testPopupButtonUsesJoomlaDialog(): void
+	{
+		Uri::$rootPath = '/test';
+		$buttons = $this->plugin(array($this->popup(array('url' => '/test/home'))))->buildButtons();
+
+		$this->assertCount(1, $buttons);
+		$this->assertSame('universalbuttons_0', $buttons[0]->name);
+		$this->assertSame('universalbuttons-popup', $buttons[0]->get('action'));
+		$this->assertSame('Help', $buttons[0]->get('text'));
+		$this->assertSame('help', $buttons[0]->get('icon'));
+		$this->assertSame(array(
+			'popupType' => 'iframe', 'src' => '/test/home?tmpl=component', 'width' => 'min(800px, 96vw)', 'height' => 'min(600px, 90vh)',
+			'textHeader' => 'Help',
+		), $buttons[0]->getOptions());
+	}
+
+	public function testPopupButtonWithoutSitePath(): void
+	{
+		$buttons = $this->plugin(array($this->popup(array('Componentonly' => '0'))))->buildButtons();
+
+		$this->assertSame('/index.php?option=com_content', $buttons[0]->getOptions()['src']);
+	}
+
+	public function testPopupLoadsScriptWithPopupAction(): void
+	{
+		$this->plugin(array($this->popup()))->buildButtons();
+
+		$this->assertSame(array('plg_editors-xtd_universalbuttons.dialog'), $this->app->document->wa->used);
+	}
+
+	public function testDialogButtonUsesActionAndOptions(): void
+	{
+		$buttons = $this->plugin(array($this->dialog()))->buildButtons();
+
+		$this->assertSame('universalbuttons', $buttons[0]->get('action'));
+		$this->assertSame(array(
+			'textHeader' => 'Demo', 'code' => 'Hello %1',
+			'variables'  => array(array('label' => 'Name', 'value' => 'World', 'type' => '', 'required' => false)),
+		), $buttons[0]->getOptions());
+	}
+
+	public function testDialogScriptIsRegisteredAsModuleOnce(): void
+	{
+		$this->plugin(array($this->dialog(), $this->dialog()))->buildButtons();
+		$wa = $this->app->document->wa;
+
+		$this->assertSame(array(UniversalButtons::SCRIPT_ASSET), $wa->used);
+		$this->assertSame(array(
+			'plg_editors-xtd_universalbuttons/universalbuttons.js', array('type' => 'module'), array('editors', 'joomla.dialog'),
+		), $wa->registered[UniversalButtons::SCRIPT_ASSET]);
+		$this->assertContains('PLG_EDITORS-XTD_UNIVERSALBUTTONS_INSERT', Text::$scripts);
+	}
+
+	public function testUnauthorisedButtonIsSkippedAndNamesStayUnique(): void
+	{
+		$buttons = $this->plugin(array(
+			$this->popup(array('usergroups' => array('8'))),
+			$this->popup(array('url' => 'a.php')),
+			$this->dialog(),
+		))->buildButtons();
+
+		$this->assertCount(2, $buttons);
+		$this->assertSame(array('universalbuttons_0', 'universalbuttons_1'), array($buttons[0]->name, $buttons[1]->name));
+	}
+
+	public function testUnknownStyleIsIgnored(): void
+	{
+		$this->assertSame(array(), $this->plugin(array($this->popup(array('style' => '2'))))->buildButtons());
+	}
+
+	public function testNoButtonsConfigured(): void
+	{
+		$this->assertSame(array(), $this->plugin(array())->buildButtons());
+	}
+
+	// --- onEditorButtonsSetup -------------------------------------------
+
+	public function testButtonsAreAddedToRegistry(): void
+	{
+		$event = new FakeEvent();
+		$this->plugin(array($this->popup(), $this->dialog()))->onEditorButtonsSetup($event);
+
+		$this->assertCount(2, $event->registry->buttons);
+	}
+
+	public function testDisabledPluginAddsNothing(): void
+	{
+		$event = new FakeEvent(array('universalbuttons'));
+		$this->plugin(array($this->popup()))->onEditorButtonsSetup($event);
+
+		$this->assertSame(array(), $event->registry->buttons);
+	}
+
+	// --- dialog fields --------------------------------------------------
+
+	public function testListFieldGetsParsedOptions(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array((object) array(
+			'Variablelabel' => 'Kleur', 'variabledefault' => 'b', 'fieldtype' => 'list', 'required' => '1',
+			'listoptions'   => "r=Rood\r\n\n b = Blauw \ngroen",
+		)));
+
+		$this->assertSame(array(
+			'label' => 'Kleur', 'value' => 'b', 'type' => 'list', 'required' => true, 'searchable' => false,
+			'options' => array(
+				array('value' => 'r', 'text' => 'Rood'),
+				array('value' => 'b', 'text' => 'Blauw'),
+				array('value' => 'groen', 'text' => 'groen'),
+			),
+		), $options['variables'][0]);
+	}
+
+	public function testUnknownFieldTypeIsAutomatic(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array((object) array('fieldtype' => 'evil', 'required' => '0')));
+
+		$this->assertSame('', $options['variables'][0]['type']);
+		$this->assertFalse($options['variables'][0]['required']);
+	}
+
+	public function testAllXmlLanguageKeysAreTranslated(): void
+	{
+		preg_match_all('/PLG_EDITORS-XTD_UNIVERSALBUTTONS_[A-Z_]+/', file_get_contents(__DIR__ . '/../universalbuttons.xml'), $m);
+
+		foreach (array('en-GB', 'nl-NL') as $tag) {
+			$ini = parse_ini_file(__DIR__ . '/../language/' . $tag . '/plg_editors-xtd_universalbuttons.ini');
+			$this->assertNotFalse($ini, $tag);
+
+			foreach (array_unique($m[0]) as $key) {
+				$this->assertArrayHasKey($key, $ini, $tag . ' ' . $key);
+			}
+		}
+	}
+
+	// --- database list --------------------------------------------------
+
+	public function testSafeQueries(): void
+	{
+		$this->assertTrue(UniversalButtons::isSafeQuery('SELECT id AS value, title AS text FROM #__content;'));
+		$this->assertTrue(UniversalButtons::isSafeQuery("  select id from #__tags where title like 'a%'"));
+		$this->assertFalse(UniversalButtons::isSafeQuery('DELETE FROM #__content'));
+		$this->assertFalse(UniversalButtons::isSafeQuery('SELECT 1; DROP TABLE x'));
+		$this->assertFalse(UniversalButtons::isSafeQuery("SELECT * FROM #__users INTO OUTFILE '/tmp/x'"));
+		$this->assertFalse(UniversalButtons::isSafeQuery('SELECT * FROM #__content FOR UPDATE'));
+		$this->assertFalse(UniversalButtons::isSafeQuery(''));
+	}
+
+	public function testRowsToOptions(): void
+	{
+		$this->assertSame(array(
+			array('value' => '1', 'text' => 'Een'),
+			array('value' => '2', 'text' => 'Twee'),
+			array('value' => 'x', 'text' => 'x'),
+		), UniversalButtons::rowsToOptions(array(
+			array('value' => 1, 'text' => 'Een'),
+			array('id' => 2, 'title' => 'Twee'),
+			array('only' => 'x'),
+		)));
+	}
+
+	private function dbVariable($query)
+	{
+		return (object) array('Variablelabel' => 'Artikel', 'variabledefault' => '', 'fieldtype' => 'dblist', 'query' => $query);
+	}
+
+	public function testDatabaseListRunsQueryWithLimit(): void
+	{
+		$db       = new FakeDatabase();
+		$db->rows = array(array('value' => 7, 'text' => 'Home'));
+		$plugin   = $this->plugin(array($this->dialog(array('variables' => array($this->dbVariable('SELECT id AS value, title AS text FROM #__content;'))))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame('SELECT id AS value, title AS text FROM #__content', $db->query);
+		$this->assertSame(UniversalButtons::MAX_LIST_ROWS, $db->limit);
+		$this->assertSame('list', $field['type']);
+		$this->assertSame(array(array('value' => '7', 'text' => 'Home')), $field['options']);
+		$this->assertArrayNotHasKey('error', $field);
+	}
+
+	public function testUnsafeQueryIsNotRunAndGivesError(): void
+	{
+		$db     = new FakeDatabase();
+		$plugin = $this->plugin(array($this->dialog(array('variables' => array($this->dbVariable('DELETE FROM #__content'))))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertNull($db->query);
+		$this->assertSame(array(), $field['options']);
+		$this->assertSame('PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_ERROR', $field['error']);
+	}
+
+	public function testFailingQueryGivesError(): void
+	{
+		$db       = new FakeDatabase();
+		$db->fail = true;
+		$plugin   = $this->plugin(array($this->dialog(array('variables' => array($this->dbVariable('SELECT nope FROM #__x'))))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame('PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_ERROR', $field['error']);
+	}
+
+	public function testDatabaseMultiListGivesCheckboxesWithSeparator(): void
+	{
+		$db       = new FakeDatabase();
+		$db->rows = array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'B'));
+		$variable = $this->dbVariable('SELECT title AS value, title AS text FROM #__comprofiler_lists');
+		$variable->fieldtype = 'dbmultilist';
+		$variable->separator = '|';
+		$plugin   = $this->plugin(array($this->dialog(array('variables' => array($variable)))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame('checkboxes', $field['type']);
+		$this->assertSame('|', $field['separator']);
+		$this->assertCount(2, $field['options']);
+	}
+
+	public function testSearchableOnlyForLists(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1 %2', array(
+			(object) array('fieldtype' => 'list', 'searchable' => '1', 'listoptions' => 'a'),
+			(object) array('fieldtype' => 'text', 'searchable' => '1'),
+		));
+
+		$this->assertTrue($options['variables'][0]['searchable']);
+		$this->assertArrayNotHasKey('searchable', $options['variables'][1]);
+	}
+
+	public function testMultiListGivesCheckboxes(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array(
+			(object) array('fieldtype' => 'multilist', 'listoptions' => "a=A\nb", 'separator' => ';', 'searchable' => '1'),
+		));
+		$field = $options['variables'][0];
+
+		$this->assertSame('checkboxes', $field['type']);
+		$this->assertSame(';', $field['separator']);
+		$this->assertTrue($field['searchable']);
+		$this->assertSame(array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'b')), $field['options']);
+	}
+}
