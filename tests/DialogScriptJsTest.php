@@ -19,8 +19,8 @@ final class DialogScriptJsTest extends TestCase
 		$module = file_get_contents(__DIR__ . '/../media/js/universalbuttons.js');
 		// Replace the imports (importmap names) with fakes
 		$module = preg_replace('/^import .*$/m', '', $module);
-		$fakes  = 'let action = null; let inserted = null;'
-			. 'const JoomlaEditorButton = { registerAction: (name, handler) => { action = { name, handler }; } };'
+		$fakes  = 'const actions = {}; let inserted = null;'
+			. 'const JoomlaEditorButton = { registerAction: (name, handler) => { actions[name] = handler; } };'
 			. 'const JoomlaDialog = null;'
 			. 'const editor = { replaceSelection: (s) => { inserted = s; } };';
 
@@ -104,9 +104,9 @@ final class DialogScriptJsTest extends TestCase
 
 	public function testActionIsRegisteredAndInsertsWithoutVariables(): void
 	{
-		$result = $this->run_js('action.handler(editor, { code: "Hi 50%", variables: [] });'
-			. 'process.stdout.write(JSON.stringify([action.name, inserted]));');
+		$result = $this->run_js('actions["universalbuttons"](editor, { code: "Hi 50%", variables: [] });'
+			. 'process.stdout.write(JSON.stringify([Object.keys(actions).sort(), inserted]));');
 
-		$this->assertSame(array('universalbuttons', 'Hi 50%'), $result);
+		$this->assertSame(array(array('universalbuttons', 'universalbuttons-popup'), 'Hi 50%'), $result);
 	}
 }
