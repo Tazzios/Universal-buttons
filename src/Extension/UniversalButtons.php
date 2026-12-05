@@ -255,16 +255,21 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
             $field    = [
                 'label'    => (string) ($variable->Variablelabel ?? ''),
                 'value'    => (string) ($variable->variabledefault ?? ''),
-                'type'     => \in_array($type, ['text', 'textarea', 'list', 'dblist', 'dbmultilist'], true) ? $type : '',
+                'type'     => \in_array($type, ['text', 'textarea', 'list', 'multilist', 'dblist', 'dbmultilist'], true) ? $type : '',
                 'required' => !empty($variable->required),
             ];
 
-            if (\in_array($field['type'], ['list', 'dblist', 'dbmultilist'], true)) {
+            if (\in_array($field['type'], ['list', 'multilist', 'dblist', 'dbmultilist'], true)) {
                 $field['searchable'] = !empty($variable->searchable);
             }
 
-            if ($field['type'] === 'list') {
+            if ($field['type'] === 'list' || $field['type'] === 'multilist') {
                 $field['options'] = self::parseListOptions($variable->listoptions ?? '');
+            }
+
+            if ($field['type'] === 'multilist') {
+                $field['type']      = 'checkboxes';
+                $field['separator'] = isset($variable->separator) ? (string) $variable->separator : ',';
             }
 
             if ($field['type'] === 'dblist' || $field['type'] === 'dbmultilist') {

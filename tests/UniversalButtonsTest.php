@@ -334,4 +334,17 @@ final class UniversalButtonsTest extends TestCase
 		$this->assertTrue($options['variables'][0]['searchable']);
 		$this->assertArrayNotHasKey('searchable', $options['variables'][1]);
 	}
+
+	public function testMultiListGivesCheckboxes(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array(
+			(object) array('fieldtype' => 'multilist', 'listoptions' => "a=A\nb", 'separator' => ';', 'searchable' => '1'),
+		));
+		$field = $options['variables'][0];
+
+		$this->assertSame('checkboxes', $field['type']);
+		$this->assertSame(';', $field['separator']);
+		$this->assertTrue($field['searchable']);
+		$this->assertSame(array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'b')), $field['options']);
+	}
 }
