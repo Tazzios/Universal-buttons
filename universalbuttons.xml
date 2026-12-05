@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<extension version="3.1" type="plugin" group="editors-xtd" method="upgrade">
-    <name>Button - Universal buttons</name>
+<extension type="plugin" group="editors-xtd" method="upgrade">
+    <name>plg_editors-xtd_universalbuttons</name>
     <author>Tazzios</author>
     <creationDate>September 2026</creationDate>
     <copyright></copyright>
@@ -8,12 +8,17 @@
     <authorEmail></authorEmail>
     <authorUrl>https://github.com/Tazzios</authorUrl>
     <version>1.6.0</version>
-    <description>Add custom editor buttons</description>
+    <description>PLG_EDITORS-XTD_UNIVERSALBUTTONS_XML_DESCRIPTION</description>
+    <namespace path="src">Tazzios\Plugin\EditorsXtd\UniversalButtons</namespace>
     <files>
-        <filename plugin="universalbuttons">universalbuttons.php</filename>
-        <filename>index.html</filename>
+        <folder plugin="universalbuttons">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
 
     </files>
+    <media destination="plg_editors-xtd_universalbuttons" folder="media">
+        <folder>js</folder>
+    </media>
 
 
 	<config>
@@ -126,7 +131,7 @@
 				type="subform"
 				default=''
 				label="Variables"
-				description="Create dialog windows to ask variable values"
+				description="Input fields shown in the dialog. The values replace %1, %2, ..."
 				multiple="true"
 				min="0"
 				max="10"
@@ -141,7 +146,7 @@
 			type="text"
 			default=""
 			label="Label text"
-			description="Instruction text to show in the prompt"
+			description="Label of the input field in the dialog"
 			maxlength="200"
 			size="30" />
 
@@ -151,7 +156,7 @@
 			type="textarea"
 			default=""
 			label="Default text"
-			description="Default answer that is placed in the prompt"
+			description="Default value of the input field. Multiple lines give a text area"
 			maxlength="200"
 			size="30" />
 			

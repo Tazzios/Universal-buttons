@@ -1,25 +1,29 @@
 <?php
-use Joomla\CMS\Access\Access;
-use Joomla\CMS\Factory;
 use Joomla\CMS\FakeApplication;
+use Joomla\CMS\FakeEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\TestCase;
+use Tazzios\Plugin\EditorsXtd\UniversalButtons\Extension\UniversalButtons;
 
 final class UniversalButtonsTest extends TestCase
 {
+	private $app;
+
 	protected function setUp(): void
 	{
-		Factory::$application = new FakeApplication();
-		Access::$groups       = array(1, 2);
+		$this->app    = new FakeApplication();
+		Uri::$rootPath = '';
+		Text::$scripts = array();
 	}
 
-	private function display(array $buttons)
+	private function plugin(array $buttons)
 	{
-		$plugin = new plgButtonUniversalButtons(new Registry(array('buttons' => $buttons)));
-		$params = null;
+		$plugin = new UniversalButtons(array('params' => new Registry(array('buttons' => $buttons))));
+		$plugin->setApplication($this->app);
 
-		return $plugin->onDisplay('jform_articletext', $params);
+		return $plugin;
 	}
 
 	private function popup(array $overrides = array())
@@ -42,134 +46,149 @@ final class UniversalButtonsTest extends TestCase
 
 	public function testNoGroupsMeansEveryone(): void
 	{
-		$this->assertTrue(plgButtonUniversalButtons::isAuthorised(array(1), array()));
-		$this->assertTrue(plgButtonUniversalButtons::isAuthorised(array(1), null));
+		$this->assertTrue(UniversalButtons::isAuthorised(array(1), array()));
+		$this->assertTrue(UniversalButtons::isAuthorised(array(1), null));
 	}
 
 	public function testMatchingGroupIsAuthorised(): void
 	{
-		$this->assertTrue(plgButtonUniversalButtons::isAuthorised(array(1, 8), array('8')));
+		$this->assertTrue(UniversalButtons::isAuthorised(array(1, 8), array('8')));
 	}
 
 	public function testOtherGroupIsNotAuthorised(): void
 	{
-		$this->assertFalse(plgButtonUniversalButtons::isAuthorised(array(1, 2), array('8')));
+		$this->assertFalse(UniversalButtons::isAuthorised(array(1, 2), array('8')));
 	}
 
 	// --- popup url / options -------------------------------------------
 
 	public function testPopupUrlAddsTmplWithQuestionMark(): void
 	{
-		$this->assertSame('index.php?tmpl=component', plgButtonUniversalButtons::buildPopupUrl('index.php', true));
+		$this->assertSame('index.php?tmpl=component', UniversalButtons::buildPopupUrl('index.php', true));
 	}
 
 	public function testPopupUrlAddsTmplWithAmpersand(): void
 	{
-		$this->assertSame('index.php?a=1&tmpl=component', plgButtonUniversalButtons::buildPopupUrl('index.php?a=1', true));
+		$this->assertSame('index.php?a=1&tmpl=component', UniversalButtons::buildPopupUrl('index.php?a=1', true));
 	}
 
 	public function testPopupUrlUnchangedWithoutComponentOnly(): void
 	{
-		$this->assertSame('index.php?a=1', plgButtonUniversalButtons::buildPopupUrl('index.php?a=1', false));
+		$this->assertSame('index.php?a=1', UniversalButtons::buildPopupUrl('index.php?a=1', false));
 	}
 
 	public function testRelativeUrlStripsLeadingSlash(): void
 	{
-		$this->assertSame('home', plgButtonUniversalButtons::relativeUrl('/home', ''));
-		$this->assertSame('home', plgButtonUniversalButtons::relativeUrl('/home', '/test'));
-		$this->assertSame('index.php?a=1', plgButtonUniversalButtons::relativeUrl('index.php?a=1', '/test'));
+		$this->assertSame('home', UniversalButtons::relativeUrl('/home', ''));
+		$this->assertSame('home', UniversalButtons::relativeUrl('/home', '/test'));
+		$this->assertSame('index.php?a=1', UniversalButtons::relativeUrl('index.php?a=1', '/test'));
 	}
 
 	public function testRelativeUrlStripsSitePath(): void
 	{
-		$this->assertSame('home', plgButtonUniversalButtons::relativeUrl('/test/home', '/test'));
-		$this->assertSame('', plgButtonUniversalButtons::relativeUrl('/test', '/test'));
+		$this->assertSame('home', UniversalButtons::relativeUrl('/test/home', '/test'));
+		$this->assertSame('', UniversalButtons::relativeUrl('/test', '/test'));
 		// Only a whole path segment counts as the site path
-		$this->assertSame('testing/home', plgButtonUniversalButtons::relativeUrl('/testing/home', '/test'));
-	}
-
-	public function testPopupButtonLinkHasNoLeadingSlash(): void
-	{
-		Factory::$application->client = 'site';
-		Uri::$rootPath                = '/test';
-		$buttons = $this->display(array($this->popup(array('url' => '/test/home', 'Componentonly' => '0'))));
-		Uri::$rootPath                = '';
-
-		$this->assertSame('home', $buttons[0]->link);
+		$this->assertSame('testing/home', UniversalButtons::relativeUrl('/testing/home', '/test'));
 	}
 
 	public function testPopupOptionsCastSizesToInt(): void
 	{
-		$this->assertSame("{handler: 'iframe', size: {x: 800, y: 1}}", plgButtonUniversalButtons::buildPopupOptions('800}}alert(1)', 'abc'));
+		$this->assertSame(array(
+			'popupType' => 'iframe', 'src' => 'x', 'width' => 'min(800px, 96vw)', 'height' => 'min(1px, 90vh)',
+		), UniversalButtons::buildPopupOptions('x', '800}}alert(1)', 'abc'));
 	}
 
-	// --- onDisplay ------------------------------------------------------
+	// --- buildButtons ---------------------------------------------------
 
-	public function testPopupButtonInAdministrator(): void
+	public function testPopupButtonUsesJoomlaDialog(): void
 	{
-		$buttons = $this->display(array($this->popup()));
+		Uri::$rootPath = '/test';
+		$buttons = $this->plugin(array($this->popup(array('url' => '/test/home'))))->buildButtons();
 
 		$this->assertCount(1, $buttons);
-		$this->assertSame('../index.php?option=com_content&tmpl=component', $buttons[0]->link);
-		$this->assertTrue($buttons[0]->modal);
-		$this->assertSame('button0', $buttons[0]->name);
-		$this->assertSame('Help', $buttons[0]->text);
-		$this->assertSame("{handler: 'iframe', size: {x: 800, y: 600}}", $buttons[0]->options);
+		$this->assertSame('universalbuttons_0', $buttons[0]->name);
+		$this->assertSame('modal', $buttons[0]->get('action'));
+		$this->assertSame('Help', $buttons[0]->get('text'));
+		$this->assertSame('help', $buttons[0]->get('icon'));
+		$this->assertSame(array(
+			'popupType' => 'iframe', 'src' => '/test/home?tmpl=component', 'width' => 'min(800px, 96vw)', 'height' => 'min(600px, 90vh)',
+		), $buttons[0]->getOptions());
 	}
 
-	public function testPopupButtonOnSiteHasNoRootPrefix(): void
+	public function testPopupButtonWithoutSitePath(): void
 	{
-		Factory::$application->client = 'site';
-		$buttons = $this->display(array($this->popup(array('Componentonly' => '0'))));
+		$buttons = $this->plugin(array($this->popup(array('Componentonly' => '0'))))->buildButtons();
 
-		$this->assertSame('index.php?option=com_content', $buttons[0]->link);
+		$this->assertSame('/index.php?option=com_content', $buttons[0]->getOptions()['src']);
+	}
+
+	public function testPopupOnlyDoesNotLoadDialogScript(): void
+	{
+		$this->plugin(array($this->popup()))->buildButtons();
+
+		$this->assertSame(array(), $this->app->document->wa->used);
+	}
+
+	public function testDialogButtonUsesActionAndOptions(): void
+	{
+		$buttons = $this->plugin(array($this->dialog()))->buildButtons();
+
+		$this->assertSame('universalbuttons', $buttons[0]->get('action'));
+		$this->assertSame(array(
+			'textHeader' => 'Demo', 'code' => 'Hello %1', 'variables' => array(array('label' => 'Name', 'value' => 'World')),
+		), $buttons[0]->getOptions());
+	}
+
+	public function testDialogScriptIsRegisteredAsModuleOnce(): void
+	{
+		$this->plugin(array($this->dialog(), $this->dialog()))->buildButtons();
+		$wa = $this->app->document->wa;
+
+		$this->assertSame(array(UniversalButtons::SCRIPT_ASSET), $wa->used);
+		$this->assertSame(array(
+			'plg_editors-xtd_universalbuttons/universalbuttons.js', array('type' => 'module'), array('editors', 'joomla.dialog'),
+		), $wa->registered[UniversalButtons::SCRIPT_ASSET]);
+		$this->assertContains('PLG_EDITORS-XTD_UNIVERSALBUTTONS_INSERT', Text::$scripts);
 	}
 
 	public function testUnauthorisedButtonIsSkippedAndNamesStayUnique(): void
 	{
-		$buttons = $this->display(array(
+		$buttons = $this->plugin(array(
 			$this->popup(array('usergroups' => array('8'))),
 			$this->popup(array('url' => 'a.php')),
 			$this->dialog(),
-		));
+		))->buildButtons();
 
 		$this->assertCount(2, $buttons);
-		$this->assertSame(array('button0', 'button1'), array($buttons[0]->name, $buttons[1]->name));
-	}
-
-	public function testDialogButtonAddsScript(): void
-	{
-		$buttons = $this->display(array($this->dialog()));
-		$scripts = Factory::$application->document->scripts;
-
-		$this->assertFalse($buttons[0]->modal);
-		$this->assertSame('#', $buttons[0]->link);
-		// Must be plain JS: TinyMCE runs it with new Function(), HTML entities would be a syntax error.
-		$this->assertSame("buttonClick0('jform_articletext');return false;", $buttons[0]->onclick);
-		$this->assertCount(1, $scripts);
-		$this->assertStringContainsString('function buttonClick0(editor)', $scripts[0]);
+		$this->assertSame(array('universalbuttons_0', 'universalbuttons_1'), array($buttons[0]->name, $buttons[1]->name));
 	}
 
 	public function testUnknownStyleIsIgnored(): void
 	{
-		$this->assertSame(array(), $this->display(array($this->popup(array('style' => '2')))));
+		$this->assertSame(array(), $this->plugin(array($this->popup(array('style' => '2'))))->buildButtons());
 	}
 
 	public function testNoButtonsConfigured(): void
 	{
-		$this->assertSame(array(), $this->display(array()));
+		$this->assertSame(array(), $this->plugin(array())->buildButtons());
 	}
 
-	// --- buildDialogScript --------------------------------------------
+	// --- onEditorButtonsSetup -------------------------------------------
 
-	public function testScriptEscapesQuotesAndScriptTags(): void
+	public function testButtonsAreAddedToRegistry(): void
 	{
-		$js = plgButtonUniversalButtons::buildDialogScript(0, "it's \"x\" </script>\nnext", array(
-			(object) array('Variablelabel' => "Don't", 'variabledefault' => "a'b"),
-		));
+		$event = new FakeEvent();
+		$this->plugin(array($this->popup(), $this->dialog()))->onEditorButtonsSetup($event);
 
-		$this->assertStringNotContainsString("it's", $js);
-		$this->assertStringNotContainsString('</script>', $js);
-		$this->assertStringNotContainsString("\n", $js);
+		$this->assertCount(2, $event->registry->buttons);
+	}
+
+	public function testDisabledPluginAddsNothing(): void
+	{
+		$event = new FakeEvent(array('universalbuttons'));
+		$this->plugin(array($this->popup()))->onEditorButtonsSetup($event);
+
+		$this->assertSame(array(), $event->registry->buttons);
 	}
 }
