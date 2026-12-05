@@ -9,6 +9,8 @@ namespace Tazzios\Plugin\EditorsXtd\UniversalButtons\Field;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\TextField;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -17,9 +19,9 @@ use Joomla\CMS\Form\Field\TextField;
 /**
  * Text field for the icon name with a grid of icons to pick from.
  *
- * The icons in the grid exist both in TinyMCE (which shows the icon name of an
- * editor button) and in Joomla's icon font (other editors), so they look about
- * the same everywhere. Any other name can still be typed.
+ * The server renders the icons that exist both in TinyMCE and in Joomla's icon
+ * font (other editors). media/js/iconpicker.js adds all icons of the site's
+ * TinyMCE. Any other name can still be typed.
  */
 class IconpickerField extends TextField
 {
@@ -46,7 +48,11 @@ class IconpickerField extends TextField
 
         $this->addAssets();
 
-        return '<div class="ub-iconpicker">' . $input . '<div class="ub-icon-grid">' . $grid . '</div></div>';
+        $src = Uri::root(true) . '/media/vendor/tinymce/icons/default/icons.js';
+
+        return '<div class="ub-iconpicker" data-tinymce-icons="' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '"'
+            . ' data-text-only-tinymce="' . htmlspecialchars(Text::_('PLG_EDITORS-XTD_UNIVERSALBUTTONS_ICON_ONLY_TINYMCE'), ENT_QUOTES, 'UTF-8') . '">'
+            . $input . '<div class="ub-icon-grid">' . $grid . '</div></div>';
     }
 
     private function addAssets(): void
@@ -59,17 +65,16 @@ class IconpickerField extends TextField
 
         $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
         $wa->addInlineStyle(
-            '.ub-icon-grid{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.5rem;max-width:36rem}'
+            '.ub-icon-grid{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.5rem;max-width:40rem;max-height:14rem;overflow:auto}'
             . '.ub-icon-grid .ub-icon{width:2.25rem;height:2.25rem;padding:0;display:inline-flex;align-items:center;justify-content:center}'
+            . '.ub-icon-grid .ub-icon svg{width:20px;height:20px;fill:currentColor}'
+            . '.ub-icon-grid .ub-icon-tinymce{border-style:dashed}'
         );
-        // Works for rows added later in the subform too (event delegation)
-        $wa->addInlineScript(
-            "document.addEventListener('click',function(e){var b=e.target.closest('.ub-icon');if(!b)return;"
-            . "var p=b.closest('.ub-iconpicker'),i=p&&p.querySelector('input');if(!i)return;"
-            . "i.value=b.dataset.icon;i.dispatchEvent(new Event('change',{bubbles:true}));"
-            . "p.querySelectorAll('.ub-icon').forEach(function(x){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});});"
-            . "document.addEventListener('input',function(e){var p=e.target.closest('.ub-iconpicker');if(!p)return;"
-            . "p.querySelectorAll('.ub-icon').forEach(function(x){var on=x.dataset.icon===e.target.value;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false');});});"
+        $wa->registerAndUseScript(
+            'plg_editors-xtd_universalbuttons.iconpicker',
+            'plg_editors-xtd_universalbuttons/iconpicker.js',
+            ['version' => 'auto'],
+            ['defer' => true]
         );
     }
 }
