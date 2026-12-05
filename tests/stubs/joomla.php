@@ -1,4 +1,6 @@
 <?php
+// Minimal Joomla stubs, only what the plugin uses.
+
 namespace Joomla\Registry {
 	class Registry
 	{
@@ -8,12 +10,61 @@ namespace Joomla\Registry {
 	}
 }
 
-namespace Joomla\CMS\Object {
-	#[\AllowDynamicProperties]
-	class CMSObject
+namespace Joomla\Database {
+	interface DatabaseAwareInterface {}
+	trait DatabaseAwareTrait
 	{
-		public function set($key, $value) { $this->$key = $value; return $this; }
-		public function get($key, $default = null) { return $this->$key ?? $default; }
+		private $db;
+		public function setDatabase($db) { $this->db = $db; }
+		public function getDatabase() { return $this->db; }
+	}
+
+	class FakeDatabase
+	{
+		public $rows = array();
+		public $query;
+		public $limit;
+		public $fail = false;
+		public function setQuery($query, $offset = 0, $limit = 0) { $this->query = $query; $this->limit = $limit; return $this; }
+		public function loadAssocList()
+		{
+			if ($this->fail) {
+				throw new \RuntimeException('SQL error');
+			}
+
+			return $this->rows;
+		}
+	}
+}
+
+namespace Joomla\Event {
+	interface EventInterface {}
+	interface SubscriberInterface { public static function getSubscribedEvents(): array; }
+}
+
+namespace Joomla\CMS\Editor\Button {
+	class Button
+	{
+		public $name;
+		public $props;
+		public $options;
+		public function __construct(string $name, array $props = array(), array $options = array())
+		{
+			$this->name    = $name;
+			$this->props   = $props;
+			$this->options = $options;
+		}
+		public function get($key, $default = null) { return $this->props[$key] ?? $default; }
+		public function getOptions(): array { return $this->options; }
+	}
+}
+
+namespace Joomla\CMS\Language {
+	class Text
+	{
+		public static $scripts = array();
+		public static function _($key) { return $key; }
+		public static function script($key) { self::$scripts[] = $key; }
 	}
 }
 
@@ -21,15 +72,12 @@ namespace Joomla\CMS\Plugin {
 	class CMSPlugin
 	{
 		public $params;
-		public function __construct($params = null) { $this->params = $params; }
-	}
-}
-
-namespace Joomla\CMS\Access {
-	class Access
-	{
-		public static $groups = array();
-		public static function getGroupsByUser($userId, $recursive = true) { return self::$groups; }
+		protected $_name = 'universalbuttons';
+		protected $_type = 'editors-xtd';
+		private $app;
+		public function __construct($config = array()) { $this->params = $config['params'] ?? null; }
+		public function setApplication($app) { $this->app = $app; }
+		public function getApplication() { return $this->app; }
 	}
 }
 
@@ -42,25 +90,53 @@ namespace Joomla\CMS\Uri {
 }
 
 namespace Joomla\CMS {
+	class FakeAssetManager
+	{
+		public $registered = array();
+		public $used       = array();
+		public function assetExists($type, $name) { return isset($this->registered[$name]); }
+		public function registerScript($name, $uri, $options = array(), $attributes = array(), $dependencies = array())
+		{
+			$this->registered[$name] = array($uri, $attributes, $dependencies);
+			return $this;
+		}
+		public function useScript($name) { $this->used[] = $name; return $this; }
+	}
+
 	class FakeDocument
 	{
-		public $scripts = array();
-		public function addScriptDeclaration($js) { $this->scripts[] = $js; return $this; }
+		public $wa;
+		public function __construct() { $this->wa = new FakeAssetManager(); }
+		public function getWebAssetManager() { return $this->wa; }
+	}
+
+	class FakeUser
+	{
+		public $groups = array(1, 2);
+		public function getAuthorisedGroups() { return $this->groups; }
 	}
 
 	class FakeApplication
 	{
-		public $client = 'administrator';
 		public $document;
-		public function __construct() { $this->document = new FakeDocument(); }
-		public function getIdentity() { return (object) array('id' => 42); }
-		public function isClient($name) { return $this->client === $name; }
+		public $user;
+		public function __construct() { $this->document = new FakeDocument(); $this->user = new FakeUser(); }
+		public function getIdentity() { return $this->user; }
 		public function getDocument() { return $this->document; }
 	}
 
-	class Factory
+	class FakeRegistry
 	{
-		public static $application;
-		public static function getApplication() { return self::$application; }
+		public $buttons = array();
+		public function add($button) { $this->buttons[] = $button; }
+	}
+
+	class FakeEvent implements \Joomla\Event\EventInterface
+	{
+		public $registry;
+		public $disabled;
+		public function __construct(array $disabled = array()) { $this->registry = new FakeRegistry(); $this->disabled = $disabled; }
+		public function getDisabledButtons() { return $this->disabled; }
+		public function getButtonsRegistry() { return $this->registry; }
 	}
 }

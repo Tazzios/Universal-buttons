@@ -1,4 +1,20 @@
-V1.6.0 Sepembet 2026  
+Unreleased  
+Changed: Joomla 6 plugin structure (services/, src/, media/, namespace)  
+Changed: One dialog with all input fields instead of a prompt per variable  
+New: Settings and dialog are translatable, English and Dutch language files  
+New: Field types: text field, text area, list, list (multiple), database list, database list (multiple)  
+New: Database lists with a SELECT query  
+New: Separator for multiple lists, required fields, optional search box for lists  
+New: Optional parts in the code with [[ ]]: left out when a variable in it is empty  
+New: Icon picker for the button icon  
+New: Buttons and variables can be collapsed in the plugin settings  
+New: Popup has an icon to open the page in a new window  
+New: Export and import buttons  
+Fix: Quotes, % and $& in button text and values no longer break the button  
+Fix: Cancel inserts nothing; a literal % in the text is allowed  
+Fix: Popup URL with leading slash or site path, popup width and height  
+
+V1.6.0 September 2026  
 New: Joomla 6 native  
 
 v1.1.3  
