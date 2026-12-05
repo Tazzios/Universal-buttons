@@ -25,7 +25,9 @@
 	<config>
 		<fields name="params" addfieldprefix="Tazzios\Plugin\EditorsXtd\UniversalButtons\Field">
 			<fieldset name="basic">
-				<field name="buttons" type="subform" multiple="true" min="0" max="50"
+				<field name="importbuttons" type="buttonstransfer"
+					label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_TRANSFER_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_TRANSFER_DESC" />
+				<field name="buttons" type="buttons" multiple="true" min="0" max="50"
 					label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONS_DESC">
 					<form>
 						<field name="Buttonlabel" type="text" default="" maxlength="50"

@@ -26,8 +26,8 @@ $assetsAdded = true;
 // Keeps the summary of a row up to date while typing
 Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineScript(
     "document.addEventListener('input',function(e){var d=e.target.closest('details.ub-collapsible');"
-    . "if(!d||!/\\[Variablelabel\\]$/.test(e.target.name||''))return;"
-    . "var s=d.querySelector('.ub-collapsible-title');if(s)s.textContent=e.target.value||s.dataset.empty;});"
+    . "if(!d||!/\\[(Variablelabel|Buttonlabel)\\]$/.test(e.target.name||''))return;"
+    . "var s=d.querySelector(':scope>summary>.ub-collapsible-title');if(s)s.textContent=e.target.value||s.dataset.empty;});"
 );
 Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
     'details.ub-collapsible{margin-bottom:.5rem;border:1px solid var(--border-color,#dee2e6);border-radius:.3rem}'
