@@ -1,0 +1,69 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "OpenStreetMap (2COSM)",
+      "Buttonicon": "location",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "{map}%1|%2|%3|%4|%5{/map}",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Embed URL (iframe src from openstreetmap.org > Share > HTML)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Preview image path (empty = default)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables2": {
+          "Variablelabel": "Width (empty = default)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables3": {
+          "Variablelabel": "Height (empty = default)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables4": {
+          "Variablelabel": "Title (accessibility)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    }
+  }
+}

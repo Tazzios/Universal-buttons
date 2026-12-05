@@ -9,12 +9,14 @@
     <authorUrl>https://github.com/Tazzios</authorUrl>
     <version>1.6.0</version>
     <description>PLG_EDITORS-XTD_UNIVERSALBUTTONS_XML_DESCRIPTION</description>
+    <scriptfile>script.php</scriptfile>
     <namespace path="src">Tazzios\Plugin\EditorsXtd\UniversalButtons</namespace>
     <files>
         <folder plugin="universalbuttons">services</folder>
         <folder>src</folder>
         <folder>layouts</folder>
         <folder>language</folder>
+        <folder>presets</folder>
 
     </files>
     <media destination="plg_editors-xtd_universalbuttons" folder="media">

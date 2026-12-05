@@ -1,0 +1,59 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "Collapsible block",
+      "Buttonicon": "chevron-down",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "<details class=\"card mb-3[[ border-%4]]\"[[ %3]]><summary class=\"card-header[[ text-bg-%4]]\">%1</summary>\n<div class=\"card-body\">%2</div>\n</details>",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Title (always visible)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Content",
+          "fieldtype": "textarea",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables2": {
+          "Variablelabel": "Initial state",
+          "fieldtype": "list",
+          "listoptions": "=Closed\nopen=Open",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables3": {
+          "Variablelabel": "Colour",
+          "fieldtype": "list",
+          "listoptions": "=None (grey)\nprimary=Primary\nsecondary=Secondary\nsuccess=Success (green)\ninfo=Info (blue)\nwarning=Warning (yellow)\ndanger=Danger (red)\ndark=Dark",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    }
+  }
+}

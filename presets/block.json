@@ -1,0 +1,49 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "Alert",
+      "Buttonicon": "warning",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "<div class=\"alert alert-%1\" role=\"alert\">[[<strong>%2</strong><br>]]%3</div>",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Type",
+          "fieldtype": "list",
+          "listoptions": "info=Info (blue)\nsuccess=Success (green)\nwarning=Warning (yellow)\ndanger=Danger (red)\nprimary=Primary\nsecondary=Secondary\nlight=Light\ndark=Dark",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "info",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Title (optional)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables2": {
+          "Variablelabel": "Text",
+          "fieldtype": "textarea",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        }
+      }
+    }
+  }
+}

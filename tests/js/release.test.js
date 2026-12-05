@@ -35,10 +35,11 @@ test('the zip contains the manifest and its folders, nothing else', () => {
   const names = pluginFiles().map(([n]) => n);
   assert.equal(names[0], 'universalbuttons.xml');
   for (const f of ['services/provider.php', 'src/Extension/UniversalButtons.php', 'media/js/universalbuttons.js',
-    'language/en-GB/plg_editors-xtd_universalbuttons.ini', 'language/nl-NL/plg_editors-xtd_universalbuttons.ini']) {
+    'language/en-GB/plg_editors-xtd_universalbuttons.ini', 'language/nl-NL/plg_editors-xtd_universalbuttons.ini',
+    'script.php', 'presets/block.json', 'presets/collapsible-block.json']) {
     assert.ok(names.includes(f), `${f} is in the zip`);
   }
-  assert.ok(names.every((n) => n === 'universalbuttons.xml' || /^(services|src|layouts|media|language)\//.test(n)));
+  assert.ok(names.every((n) => n === 'universalbuttons.xml' || n === 'script.php' || /^(services|src|layouts|media|language|presets)\//.test(n)));
   assert.equal(zipName('1.7.0'), 'plg_editors-xtd_universalbuttons_1.7.0.zip');
 });
 
