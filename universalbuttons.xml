@@ -30,7 +30,7 @@
 					<form>
 						<field name="Buttonlabel" type="text" default="" maxlength="50"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONLABEL_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONLABEL_DESC" />
-						<field name="Buttonicon" type="text" default="comment" maxlength="50"
+						<field name="Buttonicon" type="iconpicker" default="comment" maxlength="50"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONICON_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONICON_DESC" />
 						<field name="usergroups" type="usergrouplist" multiple="true"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_USERGROUPS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_USERGROUPS_DESC" />
