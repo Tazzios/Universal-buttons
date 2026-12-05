@@ -179,7 +179,7 @@
 
 	</config>
 	<updateservers>
-      <server type="extension" priority="2" name="Universal buttons">https://raw.githubusercontent.com/tazzios/Universal-buttons/master/updates.xml</server>
+      <server type="extension" priority="2" name="Universal buttons">https://raw.githubusercontent.com/tazzios/Universal-buttons/main/updates.xml</server>
     </updateservers>
 
 

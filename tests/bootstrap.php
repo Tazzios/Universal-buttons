@@ -1,0 +1,7 @@
+<?php
+// Minimal Joomla stubs so the plugin can be tested without a Joomla installation.
+define('_JEXEC', 1);
+
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/stubs/joomla.php';
+require_once __DIR__ . '/../universalbuttons.php';
