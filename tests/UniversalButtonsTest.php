@@ -306,4 +306,21 @@ final class UniversalButtonsTest extends TestCase
 
 		$this->assertSame('PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_ERROR', $field['error']);
 	}
+
+	public function testDatabaseMultiListGivesCheckboxesWithSeparator(): void
+	{
+		$db       = new FakeDatabase();
+		$db->rows = array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'B'));
+		$variable = $this->dbVariable('SELECT title AS value, title AS text FROM #__comprofiler_lists');
+		$variable->fieldtype = 'dbmultilist';
+		$variable->separator = '|';
+		$plugin   = $this->plugin(array($this->dialog(array('variables' => array($variable)))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame('checkboxes', $field['type']);
+		$this->assertSame('|', $field['separator']);
+		$this->assertCount(2, $field['options']);
+	}
 }

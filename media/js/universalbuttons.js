@@ -35,7 +35,12 @@ const css = `
 .ub-dialog-form{margin:0;padding:1rem}
 .ub-dialog-field{margin-bottom:1rem}
 .ub-dialog-field:last-child{margin-bottom:0}
-.ub-dialog-field label{display:block;margin-bottom:.25rem;font-weight:600}
+.ub-dialog-field>.form-label{display:block;margin-bottom:.25rem;font-weight:600}
+.ub-checkboxes .form-check{display:flex;align-items:center;gap:.4rem;margin:.15rem 0;padding:0}
+.ub-checkboxes .form-check-input{margin:0;float:none}
+.ub-checkboxes .form-check-label{font-weight:400}
+.ub-checkboxes{margin:0;padding:.25rem .5rem;max-height:12rem;overflow:auto;border:1px solid var(--border-color,#dee2e6);border-radius:.3rem}
+.ub-checkboxes:disabled{opacity:.6}
 .ub-dialog-error{margin:.5rem 0 0;padding:.5rem .75rem}
 .ub-dialog-field .form-control,.ub-dialog-field .form-select{display:block;box-sizing:border-box;width:100%;max-width:none}`;
 
@@ -56,9 +61,69 @@ function text(key, fallback) {
   return value && value !== key ? value : fallback;
 }
 
+/**
+ * Group of checkboxes that behaves like one field: value is the checked values
+ * joined with the separator, required means at least one checked.
+ */
+function createCheckboxes(variable) {
+  const group = document.createElement('fieldset');
+  const separator = variable.separator === undefined ? ',' : String(variable.separator);
+  const preset = String(variable.value) === '' ? [] : String(variable.value).split(separator).map((v) => v.trim());
+  const boxes = [];
+
+  group.className = 'ub-checkboxes';
+
+  (variable.options || []).forEach((option, i) => {
+    const wrap = document.createElement('div');
+    const box = document.createElement('input');
+    const label = document.createElement('label');
+
+    wrap.className = 'form-check';
+    box.type = 'checkbox';
+    box.className = 'form-check-input';
+    box.value = option.value;
+    box.checked = preset.includes(option.value);
+    label.className = 'form-check-label';
+    label.textContent = option.text;
+    wrap.append(box, label);
+    group.appendChild(wrap);
+    boxes.push(box);
+
+    // ids are set when the group gets its id
+    box.dataset.index = i;
+    box.addEventListener('change', () => boxes[0].setCustomValidity(''));
+  });
+
+  Object.defineProperty(group, 'value', {
+    get: () => boxes.filter((box) => box.checked).map((box) => box.value).join(separator),
+  });
+  Object.defineProperty(group, 'id', {
+    get: () => group.dataset.id || '',
+    set: (id) => {
+      group.dataset.id = id;
+      boxes.forEach((box, i) => {
+        box.id = `${id}-${i}`;
+        box.nextSibling.htmlFor = box.id;
+      });
+    },
+  });
+  group.focus = () => boxes.length && boxes[0].focus();
+  group.validate = () => {
+    if (variable.required && boxes.length && !boxes.some((box) => box.checked)) {
+      boxes[0].setCustomValidity(text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_CHOOSE_ONE', 'Choose at least one option.'));
+    }
+  };
+
+  return group;
+}
+
 function createField(variable) {
   const type = variable.type || (String(variable.value).includes('\n') ? 'textarea' : 'text');
   let field;
+
+  if (type === 'checkboxes') {
+    return createCheckboxes(variable);
+  }
 
   if (type === 'list') {
     field = document.createElement('select');
@@ -98,6 +163,8 @@ function buildForm(variables, onSubmit) {
   const fields = [];
   const prefix = `ub-field-${Date.now()}-`;
   const submit = () => {
+    fields.forEach((field) => field.validate && field.validate());
+
     if (form.reportValidity()) {
       onSubmit();
     }
@@ -111,8 +178,9 @@ function buildForm(variables, onSubmit) {
 
   variables.forEach((variable, i) => {
     const wrap = document.createElement('div');
-    const label = document.createElement('label');
     const field = createField(variable);
+    const group = field.tagName === 'FIELDSET';
+    const label = document.createElement(group ? 'div' : 'label');
     let error = null;
 
     if (variable.error) {
@@ -127,8 +195,13 @@ function buildForm(variables, onSubmit) {
     label.className = 'form-label';
     label.textContent = variable.label;
     field.id = prefix + i;
-    field.name = `var${i + 1}`;
-    label.htmlFor = field.id;
+    if (group) {
+      label.id = `${field.id}-label`;
+      field.setAttribute('aria-labelledby', label.id);
+    } else {
+      field.name = `var${i + 1}`;
+      label.htmlFor = field.id;
+    }
 
     if (variable.required) {
       const star = document.createElement('span');

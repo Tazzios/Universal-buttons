@@ -64,11 +64,14 @@
 									<option value="textarea">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_TEXTAREA</option>
 									<option value="list">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_LIST</option>
 									<option value="dblist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBLIST</option>
+									<option value="dbmultilist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBMULTILIST</option>
 								</field>
 								<field name="listoptions" type="textarea" default="" rows="4" showon="fieldtype:list"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_DESC" />
-								<field name="query" type="textarea" default="" rows="4" filter="raw" showon="fieldtype:dblist"
+								<field name="query" type="textarea" default="" rows="4" filter="raw" showon="fieldtype:dblist,dbmultilist"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_DESC" />
+								<field name="separator" type="text" default="," filter="raw" showon="fieldtype:dbmultilist"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEPARATOR_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEPARATOR_DESC" />
 								<field name="variabledefault" type="textarea" default="" rows="2" filter="raw"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_DESC" />
 								<field name="required" type="radio" default="0" layout="joomla.form.field.radio.switcher"

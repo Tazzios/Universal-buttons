@@ -178,6 +178,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
         $wa->useScript(self::SCRIPT_ASSET);
 
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_INSERT');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_CHOOSE_ONE');
         Text::script('JCANCEL');
         Text::script('JCLOSE');
     }
@@ -253,7 +254,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
             $field    = [
                 'label'    => (string) ($variable->Variablelabel ?? ''),
                 'value'    => (string) ($variable->variabledefault ?? ''),
-                'type'     => \in_array($type, ['text', 'textarea', 'list', 'dblist'], true) ? $type : '',
+                'type'     => \in_array($type, ['text', 'textarea', 'list', 'dblist', 'dbmultilist'], true) ? $type : '',
                 'required' => !empty($variable->required),
             ];
 
@@ -261,9 +262,13 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 $field['options'] = self::parseListOptions($variable->listoptions ?? '');
             }
 
-            if ($field['type'] === 'dblist') {
-                // Shown as a list in the dialog; on an error the dialog shows a message instead
-                $field['type']    = 'list';
+            if ($field['type'] === 'dblist' || $field['type'] === 'dbmultilist') {
+                // Shown as a list or checkboxes in the dialog; on an error the dialog shows a message instead
+                if ($field['type'] === 'dbmultilist') {
+                    $field['separator'] = isset($variable->separator) ? (string) $variable->separator : ',';
+                }
+
+                $field['type']    = $field['type'] === 'dbmultilist' ? 'checkboxes' : 'list';
                 $field['options'] = [];
 
                 try {

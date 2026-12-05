@@ -23,6 +23,7 @@ $types      = [
     'textarea' => 'PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_TEXTAREA',
     'list'     => 'PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_LIST',
     'dblist'   => 'PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBLIST',
+    'dbmultilist' => 'PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBMULTILIST',
 ];
 $type       = $typeField ? (string) $typeField->value : '';
 $required   = ($field = $form->getField('required')) && (string) $field->value === '1';
