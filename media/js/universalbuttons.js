@@ -36,7 +36,7 @@ const css = `
 .ub-dialog-field{margin-bottom:1rem}
 .ub-dialog-field:last-child{margin-bottom:0}
 .ub-dialog-field label{display:block;margin-bottom:.25rem;font-weight:600}
-.ub-dialog-field .form-control{display:block;box-sizing:border-box;width:100%;max-width:none}`;
+.ub-dialog-field .form-control,.ub-dialog-field .form-select{display:block;box-sizing:border-box;width:100%;max-width:none}`;
 
 function addStyle() {
   if (document.getElementById('ub-dialog-style')) {
@@ -55,45 +55,84 @@ function text(key, fallback) {
   return value && value !== key ? value : fallback;
 }
 
+function createField(variable) {
+  const type = variable.type || (String(variable.value).includes('\n') ? 'textarea' : 'text');
+  let field;
+
+  if (type === 'list') {
+    field = document.createElement('select');
+    field.className = 'form-select';
+    (variable.options || []).forEach((option) => {
+      const el = document.createElement('option');
+      el.value = option.value;
+      el.textContent = option.text;
+      field.appendChild(el);
+    });
+  } else if (type === 'textarea') {
+    field = document.createElement('textarea');
+    field.className = 'form-control';
+    field.rows = 4;
+  } else {
+    field = document.createElement('input');
+    field.className = 'form-control';
+    field.type = 'text';
+  }
+
+  // A list without (matching) default keeps its first option selected
+  if (type !== 'list' || [...field.options].some((option) => option.value === variable.value)) {
+    field.value = variable.value;
+  }
+
+  field.required = !!variable.required;
+
+  return field;
+}
+
 /**
- * Form with one input per variable. A default value with more lines gives a
- * textarea. Enter in a single line field submits.
+ * Form with one field per variable. Enter in a single line field submits.
+ * Required fields must be filled in before the form submits.
  */
 function buildForm(variables, onSubmit) {
   const form = document.createElement('form');
   const fields = [];
   const prefix = `ub-field-${Date.now()}-`;
+  const submit = () => {
+    if (form.reportValidity()) {
+      onSubmit();
+    }
+  };
 
   form.className = 'ub-dialog-form';
-  form.noValidate = true;
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    onSubmit();
+    submit();
   });
 
   variables.forEach((variable, i) => {
     const wrap = document.createElement('div');
     const label = document.createElement('label');
-    const multi = String(variable.value).includes('\n');
-    const field = document.createElement(multi ? 'textarea' : 'input');
+    const field = createField(variable);
 
     wrap.className = 'ub-dialog-field';
     label.className = 'form-label';
     label.textContent = variable.label;
-    field.className = 'form-control';
     field.id = prefix + i;
     field.name = `var${i + 1}`;
-    field.value = variable.value;
     label.htmlFor = field.id;
 
-    if (multi) {
-      field.rows = 4;
-    } else {
-      field.type = 'text';
+    if (variable.required) {
+      const star = document.createElement('span');
+      star.className = 'star';
+      star.setAttribute('aria-hidden', 'true');
+      star.textContent = '\u00a0*';
+      label.appendChild(star);
+    }
+
+    if (field.tagName === 'INPUT') {
       field.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' && !event.isComposing) {
           event.preventDefault();
-          onSubmit();
+          submit();
         }
       });
     }
@@ -105,10 +144,14 @@ function buildForm(variables, onSubmit) {
 
   return {
     form,
+    submit,
     focus() {
       if (fields.length) {
         fields[0].focus();
-        fields[0].select();
+
+        if (typeof fields[0].select === 'function') {
+          fields[0].select();
+        }
       }
     },
     values: () => fields.map((field) => field.value),
@@ -118,11 +161,10 @@ function buildForm(variables, onSubmit) {
 function ask(options, done) {
   let values = null;
   let popup;
-  const submit = () => {
+  const form = buildForm(options.variables, () => {
     values = form.values();
     popup.close();
-  };
-  const form = buildForm(options.variables, submit);
+  });
 
   addStyle();
 
@@ -148,7 +190,7 @@ function ask(options, done) {
       {
         label: text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_INSERT', 'Insert'),
         className: 'button button-primary btn btn-primary',
-        onClick: submit,
+        onClick: () => form.submit(),
       },
     ],
   });

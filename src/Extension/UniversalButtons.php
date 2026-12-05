@@ -235,10 +235,19 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface
 
         foreach ($variables as $variable) {
             $variable = (object) $variable;
-            $fields[] = [
-                'label' => (string) ($variable->Variablelabel ?? ''),
-                'value' => (string) ($variable->variabledefault ?? ''),
+            $type     = (string) ($variable->fieldtype ?? '');
+            $field    = [
+                'label'    => (string) ($variable->Variablelabel ?? ''),
+                'value'    => (string) ($variable->variabledefault ?? ''),
+                'type'     => \in_array($type, ['text', 'textarea', 'list'], true) ? $type : '',
+                'required' => !empty($variable->required),
             ];
+
+            if ($field['type'] === 'list') {
+                $field['options'] = self::parseListOptions($variable->listoptions ?? '');
+            }
+
+            $fields[] = $field;
         }
 
         return [
@@ -246,5 +255,29 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface
             'code'       => (string) $code,
             'variables'  => $fields,
         ];
+    }
+
+    /**
+     * One option per line, "value=Text" or just "value". Empty lines are skipped.
+     *
+     * @return  array  List of ['value' => ..., 'text' => ...]
+     */
+    public static function parseListOptions($text): array
+    {
+        $options = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', (string) $text) as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+
+            $parts     = explode('=', $line, 2);
+            $options[] = [
+                'value' => trim($parts[0]),
+                'text'  => trim(isset($parts[1]) ? $parts[1] : $parts[0]),
+            ];
+        }
+
+        return $options;
     }
 }

@@ -136,7 +136,8 @@ final class UniversalButtonsTest extends TestCase
 
 		$this->assertSame('universalbuttons', $buttons[0]->get('action'));
 		$this->assertSame(array(
-			'textHeader' => 'Demo', 'code' => 'Hello %1', 'variables' => array(array('label' => 'Name', 'value' => 'World')),
+			'textHeader' => 'Demo', 'code' => 'Hello %1',
+			'variables'  => array(array('label' => 'Name', 'value' => 'World', 'type' => '', 'required' => false)),
 		), $buttons[0]->getOptions());
 	}
 
@@ -190,5 +191,46 @@ final class UniversalButtonsTest extends TestCase
 		$this->plugin(array($this->popup()))->onEditorButtonsSetup($event);
 
 		$this->assertSame(array(), $event->registry->buttons);
+	}
+
+	// --- dialog fields --------------------------------------------------
+
+	public function testListFieldGetsParsedOptions(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array((object) array(
+			'Variablelabel' => 'Kleur', 'variabledefault' => 'b', 'fieldtype' => 'list', 'required' => '1',
+			'listoptions'   => "r=Rood\r\n\n b = Blauw \ngroen",
+		)));
+
+		$this->assertSame(array(
+			'label' => 'Kleur', 'value' => 'b', 'type' => 'list', 'required' => true,
+			'options' => array(
+				array('value' => 'r', 'text' => 'Rood'),
+				array('value' => 'b', 'text' => 'Blauw'),
+				array('value' => 'groen', 'text' => 'groen'),
+			),
+		), $options['variables'][0]);
+	}
+
+	public function testUnknownFieldTypeIsAutomatic(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array((object) array('fieldtype' => 'evil', 'required' => '0')));
+
+		$this->assertSame('', $options['variables'][0]['type']);
+		$this->assertFalse($options['variables'][0]['required']);
+	}
+
+	public function testAllXmlLanguageKeysAreTranslated(): void
+	{
+		preg_match_all('/PLG_EDITORS-XTD_UNIVERSALBUTTONS_[A-Z_]+/', file_get_contents(__DIR__ . '/../universalbuttons.xml'), $m);
+
+		foreach (array('en-GB', 'nl-NL') as $tag) {
+			$ini = parse_ini_file(__DIR__ . '/../language/' . $tag . '/plg_editors-xtd_universalbuttons.ini');
+			$this->assertNotFalse($ini, $tag);
+
+			foreach (array_unique($m[0]) as $key) {
+				$this->assertArrayHasKey($key, $ini, $tag . ' ' . $key);
+			}
+		}
 	}
 }

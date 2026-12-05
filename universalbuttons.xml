@@ -22,166 +22,62 @@
 
 
 	<config>
-
-	<fields name="params">
-
-		<fieldset name="basic">
-		
-		
-		<field
-				name="buttons"
-				type="subform"
-				default=''
-				label="Buttons"
-				description=""
-				multiple="true"
-				min="0"
-				max="50"
-				>
-		<form>
-			
-			<field
-
-				name="Buttonlabel"
-				type="text"
-				default=""
-				label="Button Label"
-				description="Enter label text for the button"
-				maxlength="20"
-				size="10" />
-				
-			<field
-
-				name="Buttonicon"
-				type="text"
-				default="comment"
-				label="Button icon"
-				description="Enter a mce icon name to show. Some examples: comment,plus,info,new-tab,redo,upload,help,file-add,file"
-				maxlength="20"
-				size="10" />
-				
-				
-				
-			<field name="usergroups" type="usergrouplist"
-				label="Usergroup"
-				description="Select the usergroups which have access to this button" 
-				multiple="true" />
-	
-				<field 
-				name="style" type="radio" 
-				default="0"
-				label="button style"
-				description=""
-				>
-				<option value="0">Popup</option>
-				<option value="1">Dialog</option>
-			</field>
-		
-			<field
-				showon="style:0"
-				name="url"
-				type="text"
-				default=""
-				label="Relative URL "
-				description="insert the Relative url that need to be shown in the popup"
-				maxlength="100"
-				size="20" />
-				
-			<field 
-				showon="style:0"
-				name="Componentonly" type="radio" 
-				default="1"
-				label="Component only"
-				description="Load Component without the template, may not work for every page."
-				>
-				<option value="1">Yes</option>
-				<option value="0">No</option>
-			</field>
-						
-			<field
-				showon="style:0"
-				name="popupwidth" 
-				type="text" default="800" 
-				label="Popup width " 
-				description=""
-			/>
-			<field
-				showon="style:0"
-				name="popupheight" 
-				type="text" default="800" 
-				label="Popup height " 
-				description=""
-			/>
-			
-			<field
-
-			showon="style:1"
-			name="code"
-			type="textarea"
-			default=""
-			label="Text or htmlcode to insert"
-			description="use %1 %2  as variable replace"
-			filter="safehtml"
-			maxlength="500"
-			size="30" />
-			
-			<field
-				showon="style:1"
-				name="variables"
-				type="subform"
-				default=''
-				label="Variables"
-				description="Input fields shown in the dialog. The values replace %1, %2, ..."
-				multiple="true"
-				min="0"
-				max="10"
-				>
-				
-			<form>
-			
-
-			<field
-
-			name="Variablelabel"
-			type="text"
-			default=""
-			label="Label text"
-			description="Label of the input field in the dialog"
-			maxlength="200"
-			size="30" />
-
-			<field
-
-			name="variabledefault"
-			type="textarea"
-			default=""
-			label="Default text"
-			description="Default value of the input field. Multiple lines give a text area"
-			maxlength="200"
-			size="30" />
-			
-		
-			
-			
-			</form>
-			</field>
-			
-			
-		</form>
-		
-		</field>
-			
-		
-
-		</fieldset>
-
-
-		
-
-
-	</fields>
-
-
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="buttons" type="subform" multiple="true" min="0" max="50"
+					label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONS_DESC">
+					<form>
+						<field name="Buttonlabel" type="text" default="" maxlength="50"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONLABEL_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONLABEL_DESC" />
+						<field name="Buttonicon" type="text" default="comment" maxlength="50"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONICON_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_BUTTONICON_DESC" />
+						<field name="usergroups" type="usergrouplist" multiple="true"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_USERGROUPS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_USERGROUPS_DESC" />
+						<field name="style" type="radio" default="0" layout="joomla.form.field.radio.switcher"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_STYLE_LABEL">
+							<option value="0">PLG_EDITORS-XTD_UNIVERSALBUTTONS_STYLE_POPUP</option>
+							<option value="1">PLG_EDITORS-XTD_UNIVERSALBUTTONS_STYLE_DIALOG</option>
+						</field>
+						<field name="url" type="text" default="" showon="style:0"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_URL_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_URL_DESC" />
+						<field name="Componentonly" type="radio" default="1" showon="style:0" layout="joomla.form.field.radio.switcher"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_COMPONENTONLY_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_COMPONENTONLY_DESC">
+							<option value="0">JNO</option>
+							<option value="1">JYES</option>
+						</field>
+						<field name="popupwidth" type="number" default="800" min="100" max="4000" step="10" showon="style:0"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPWIDTH_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPSIZE_DESC" />
+						<field name="popupheight" type="number" default="800" min="100" max="4000" step="10" showon="style:0"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPHEIGHT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPSIZE_DESC" />
+						<field name="code" type="textarea" default="" rows="6" filter="raw" showon="style:1"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_CODE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_CODE_DESC" />
+						<field name="variables" type="subform" multiple="true" min="0" max="20" showon="style:1"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLES_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLES_DESC">
+							<form>
+								<field name="Variablelabel" type="text" default="" maxlength="200"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLELABEL_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLELABEL_DESC" />
+								<field name="fieldtype" type="list" default=""
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DESC">
+									<option value="">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_AUTO</option>
+									<option value="text">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_TEXT</option>
+									<option value="textarea">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_TEXTAREA</option>
+									<option value="list">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_LIST</option>
+								</field>
+								<field name="listoptions" type="textarea" default="" rows="4" showon="fieldtype:list"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_DESC" />
+								<field name="variabledefault" type="textarea" default="" rows="2" filter="raw"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_DESC" />
+								<field name="required" type="radio" default="0" layout="joomla.form.field.radio.switcher"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_REQUIRED_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_REQUIRED_DESC">
+									<option value="0">JNO</option>
+									<option value="1">JYES</option>
+								</field>
+							</form>
+						</field>
+					</form>
+				</field>
+			</fieldset>
+		</fields>
 	</config>
 	<updateservers>
       <server type="extension" priority="2" name="Universal buttons">https://raw.githubusercontent.com/tazzios/Universal-buttons/main/updates.xml</server>
