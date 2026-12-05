@@ -11,6 +11,8 @@ use Joomla\CMS\Editor\Button\Button;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Database\DatabaseAwareInterface;
+use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
 
@@ -25,8 +27,15 @@ use Joomla\Event\SubscriberInterface;
  * Dialog (style 1): asks the variables in Joomla's dialog and inserts the code
  * (action "universalbuttons", registered in media/js/universalbuttons.js).
  */
-final class UniversalButtons extends CMSPlugin implements SubscriberInterface
+final class UniversalButtons extends CMSPlugin implements SubscriberInterface, DatabaseAwareInterface
 {
+    use DatabaseAwareTrait;
+
+    /**
+     * Most rows a database list shows.
+     */
+    public const MAX_LIST_ROWS = 1000;
+
     /**
      * Name of the button action that media/js/universalbuttons.js registers.
      */
@@ -140,7 +149,12 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface
         return new Button(
             $this->_name . '_' . $i,
             $props,
-            self::buildDialogOptions($value->code ?? '', (array) ($value->variables ?? []), $value->Buttonlabel ?? '')
+            self::buildDialogOptions(
+                $value->code ?? '',
+                (array) ($value->variables ?? []),
+                $value->Buttonlabel ?? '',
+                [$this, 'loadQueryOptions']
+            )
         );
     }
 
@@ -229,7 +243,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface
     /**
      * Options for the "universalbuttons" action: the code and one field per variable.
      */
-    public static function buildDialogOptions($code, array $variables, $title = ''): array
+    public static function buildDialogOptions($code, array $variables, $title = '', ?callable $loadQuery = null): array
     {
         $fields = [];
 
@@ -239,12 +253,28 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface
             $field    = [
                 'label'    => (string) ($variable->Variablelabel ?? ''),
                 'value'    => (string) ($variable->variabledefault ?? ''),
-                'type'     => \in_array($type, ['text', 'textarea', 'list'], true) ? $type : '',
+                'type'     => \in_array($type, ['text', 'textarea', 'list', 'dblist'], true) ? $type : '',
                 'required' => !empty($variable->required),
             ];
 
             if ($field['type'] === 'list') {
                 $field['options'] = self::parseListOptions($variable->listoptions ?? '');
+            }
+
+            if ($field['type'] === 'dblist') {
+                // Shown as a list in the dialog; on an error the dialog shows a message instead
+                $field['type']    = 'list';
+                $field['options'] = [];
+
+                try {
+                    if (!$loadQuery) {
+                        throw new \RuntimeException('No database');
+                    }
+
+                    $field['options'] = $loadQuery((string) ($variable->query ?? ''));
+                } catch (\Throwable $e) {
+                    $field['error'] = Text::_('PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_ERROR');
+                }
             }
 
             $fields[] = $field;
@@ -279,5 +309,60 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface
         }
 
         return $options;
+    }
+
+    /**
+     * A single SELECT statement, nothing that writes (INTO OUTFILE, FOR UPDATE, ...).
+     */
+    public static function isSafeQuery($query): bool
+    {
+        $query = rtrim(trim((string) $query), ';');
+
+        return preg_match('/^\s*SELECT\b/i', $query) === 1
+            && strpos($query, ';') === false
+            && preg_match('/\b(INTO|FOR\s+UPDATE|LOCK\s+IN\s+SHARE\s+MODE)\b/i', $query) !== 1;
+    }
+
+    /**
+     * Rows of a query as list options. Columns "value" and "text", otherwise the
+     * first and second column (one column: value and text are the same).
+     *
+     * @return  array  List of ['value' => ..., 'text' => ...]
+     */
+    public static function rowsToOptions(array $rows): array
+    {
+        $options = [];
+
+        foreach ($rows as $row) {
+            $row     = (array) $row;
+            $columns = array_values($row);
+
+            if (!$columns) {
+                continue;
+            }
+
+            $value     = \array_key_exists('value', $row) ? $row['value'] : $columns[0];
+            $text      = \array_key_exists('text', $row) ? $row['text'] : ($columns[1] ?? $value);
+            $options[] = ['value' => (string) $value, 'text' => (string) $text];
+        }
+
+        return $options;
+    }
+
+    /**
+     * Runs the query of a database list (#__ becomes the table prefix).
+     *
+     * @throws  \RuntimeException  When the query is not allowed or fails
+     */
+    public function loadQueryOptions(string $query): array
+    {
+        if (!self::isSafeQuery($query)) {
+            throw new \RuntimeException('Only a single SELECT query is allowed');
+        }
+
+        $db = $this->getDatabase();
+        $db->setQuery(rtrim(trim($query), ';'), 0, self::MAX_LIST_ROWS);
+
+        return self::rowsToOptions((array) $db->loadAssocList());
     }
 }

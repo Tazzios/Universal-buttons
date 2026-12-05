@@ -3,6 +3,7 @@ use Joomla\CMS\FakeApplication;
 use Joomla\CMS\FakeEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Database\FakeDatabase;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\TestCase;
 use Tazzios\Plugin\EditorsXtd\UniversalButtons\Extension\UniversalButtons;
@@ -232,5 +233,77 @@ final class UniversalButtonsTest extends TestCase
 				$this->assertArrayHasKey($key, $ini, $tag . ' ' . $key);
 			}
 		}
+	}
+
+	// --- database list --------------------------------------------------
+
+	public function testSafeQueries(): void
+	{
+		$this->assertTrue(UniversalButtons::isSafeQuery('SELECT id AS value, title AS text FROM #__content;'));
+		$this->assertTrue(UniversalButtons::isSafeQuery("  select id from #__tags where title like 'a%'"));
+		$this->assertFalse(UniversalButtons::isSafeQuery('DELETE FROM #__content'));
+		$this->assertFalse(UniversalButtons::isSafeQuery('SELECT 1; DROP TABLE x'));
+		$this->assertFalse(UniversalButtons::isSafeQuery("SELECT * FROM #__users INTO OUTFILE '/tmp/x'"));
+		$this->assertFalse(UniversalButtons::isSafeQuery('SELECT * FROM #__content FOR UPDATE'));
+		$this->assertFalse(UniversalButtons::isSafeQuery(''));
+	}
+
+	public function testRowsToOptions(): void
+	{
+		$this->assertSame(array(
+			array('value' => '1', 'text' => 'Een'),
+			array('value' => '2', 'text' => 'Twee'),
+			array('value' => 'x', 'text' => 'x'),
+		), UniversalButtons::rowsToOptions(array(
+			array('value' => 1, 'text' => 'Een'),
+			array('id' => 2, 'title' => 'Twee'),
+			array('only' => 'x'),
+		)));
+	}
+
+	private function dbVariable($query)
+	{
+		return (object) array('Variablelabel' => 'Artikel', 'variabledefault' => '', 'fieldtype' => 'dblist', 'query' => $query);
+	}
+
+	public function testDatabaseListRunsQueryWithLimit(): void
+	{
+		$db       = new FakeDatabase();
+		$db->rows = array(array('value' => 7, 'text' => 'Home'));
+		$plugin   = $this->plugin(array($this->dialog(array('variables' => array($this->dbVariable('SELECT id AS value, title AS text FROM #__content;'))))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame('SELECT id AS value, title AS text FROM #__content', $db->query);
+		$this->assertSame(UniversalButtons::MAX_LIST_ROWS, $db->limit);
+		$this->assertSame('list', $field['type']);
+		$this->assertSame(array(array('value' => '7', 'text' => 'Home')), $field['options']);
+		$this->assertArrayNotHasKey('error', $field);
+	}
+
+	public function testUnsafeQueryIsNotRunAndGivesError(): void
+	{
+		$db     = new FakeDatabase();
+		$plugin = $this->plugin(array($this->dialog(array('variables' => array($this->dbVariable('DELETE FROM #__content'))))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertNull($db->query);
+		$this->assertSame(array(), $field['options']);
+		$this->assertSame('PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_ERROR', $field['error']);
+	}
+
+	public function testFailingQueryGivesError(): void
+	{
+		$db       = new FakeDatabase();
+		$db->fail = true;
+		$plugin   = $this->plugin(array($this->dialog(array('variables' => array($this->dbVariable('SELECT nope FROM #__x'))))));
+		$plugin->setDatabase($db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame('PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_ERROR', $field['error']);
 	}
 }

@@ -36,6 +36,7 @@ const css = `
 .ub-dialog-field{margin-bottom:1rem}
 .ub-dialog-field:last-child{margin-bottom:0}
 .ub-dialog-field label{display:block;margin-bottom:.25rem;font-weight:600}
+.ub-dialog-error{margin:.5rem 0 0;padding:.5rem .75rem}
 .ub-dialog-field .form-control,.ub-dialog-field .form-select{display:block;box-sizing:border-box;width:100%;max-width:none}`;
 
 function addStyle() {
@@ -112,6 +113,15 @@ function buildForm(variables, onSubmit) {
     const wrap = document.createElement('div');
     const label = document.createElement('label');
     const field = createField(variable);
+    let error = null;
+
+    if (variable.error) {
+      error = document.createElement('div');
+      error.className = 'alert alert-danger ub-dialog-error';
+      error.setAttribute('role', 'alert');
+      error.textContent = variable.error;
+      field.disabled = true;
+    }
 
     wrap.className = 'ub-dialog-field';
     label.className = 'form-label';
@@ -138,6 +148,11 @@ function buildForm(variables, onSubmit) {
     }
 
     wrap.append(label, field);
+
+    if (error) {
+      wrap.appendChild(error);
+    }
+
     form.appendChild(wrap);
     fields.push(field);
   });

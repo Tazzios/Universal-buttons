@@ -10,6 +10,33 @@ namespace Joomla\Registry {
 	}
 }
 
+namespace Joomla\Database {
+	interface DatabaseAwareInterface {}
+	trait DatabaseAwareTrait
+	{
+		private $db;
+		public function setDatabase($db) { $this->db = $db; }
+		public function getDatabase() { return $this->db; }
+	}
+
+	class FakeDatabase
+	{
+		public $rows = array();
+		public $query;
+		public $limit;
+		public $fail = false;
+		public function setQuery($query, $offset = 0, $limit = 0) { $this->query = $query; $this->limit = $limit; return $this; }
+		public function loadAssocList()
+		{
+			if ($this->fail) {
+				throw new \RuntimeException('SQL error');
+			}
+
+			return $this->rows;
+		}
+	}
+}
+
 namespace Joomla\Event {
 	interface EventInterface {}
 	interface SubscriberInterface { public static function getSubscribedEvents(): array; }

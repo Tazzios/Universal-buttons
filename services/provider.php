@@ -10,6 +10,7 @@
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Tazzios\Plugin\EditorsXtd\UniversalButtons\Extension\UniversalButtons;
@@ -22,6 +23,7 @@ return new class () implements ServiceProviderInterface {
             $container->lazy(UniversalButtons::class, function (Container $container) {
                 $plugin = new UniversalButtons((array) PluginHelper::getPlugin('editors-xtd', 'universalbuttons'));
                 $plugin->setApplication(Factory::getApplication());
+                $plugin->setDatabase($container->get(DatabaseInterface::class));
 
                 return $plugin;
             })
