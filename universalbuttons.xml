@@ -72,6 +72,11 @@
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_DESC" />
 								<field name="separator" type="text" default="," filter="raw" showon="fieldtype:dbmultilist"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEPARATOR_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEPARATOR_DESC" />
+								<field name="searchable" type="radio" default="0" layout="joomla.form.field.radio.switcher" showon="fieldtype:list,dblist,dbmultilist"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCHABLE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCHABLE_DESC">
+									<option value="0">JNO</option>
+									<option value="1">JYES</option>
+								</field>
 								<field name="variabledefault" type="textarea" default="" rows="2" filter="raw"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_DESC" />
 								<field name="required" type="radio" default="0" layout="joomla.form.field.radio.switcher"

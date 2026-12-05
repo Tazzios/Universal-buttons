@@ -179,6 +179,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
 
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_INSERT');
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_CHOOSE_ONE');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCH');
         Text::script('JCANCEL');
         Text::script('JCLOSE');
     }
@@ -257,6 +258,10 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 'type'     => \in_array($type, ['text', 'textarea', 'list', 'dblist', 'dbmultilist'], true) ? $type : '',
                 'required' => !empty($variable->required),
             ];
+
+            if (\in_array($field['type'], ['list', 'dblist', 'dbmultilist'], true)) {
+                $field['searchable'] = !empty($variable->searchable);
+            }
 
             if ($field['type'] === 'list') {
                 $field['options'] = self::parseListOptions($variable->listoptions ?? '');

@@ -204,7 +204,7 @@ final class UniversalButtonsTest extends TestCase
 		)));
 
 		$this->assertSame(array(
-			'label' => 'Kleur', 'value' => 'b', 'type' => 'list', 'required' => true,
+			'label' => 'Kleur', 'value' => 'b', 'type' => 'list', 'required' => true, 'searchable' => false,
 			'options' => array(
 				array('value' => 'r', 'text' => 'Rood'),
 				array('value' => 'b', 'text' => 'Blauw'),
@@ -322,5 +322,16 @@ final class UniversalButtonsTest extends TestCase
 		$this->assertSame('checkboxes', $field['type']);
 		$this->assertSame('|', $field['separator']);
 		$this->assertCount(2, $field['options']);
+	}
+
+	public function testSearchableOnlyForLists(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1 %2', array(
+			(object) array('fieldtype' => 'list', 'searchable' => '1', 'listoptions' => 'a'),
+			(object) array('fieldtype' => 'text', 'searchable' => '1'),
+		));
+
+		$this->assertTrue($options['variables'][0]['searchable']);
+		$this->assertArrayNotHasKey('searchable', $options['variables'][1]);
 	}
 }

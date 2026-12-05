@@ -41,6 +41,8 @@ const css = `
 .ub-checkboxes .form-check-label{font-weight:400}
 .ub-checkboxes{margin:0;padding:.25rem .5rem;max-height:12rem;overflow:auto;border:1px solid var(--border-color,#dee2e6);border-radius:.3rem}
 .ub-checkboxes:disabled{opacity:.6}
+.ub-dialog-search{margin-bottom:.25rem}
+.ub-checkboxes .form-check[hidden]{display:none}
 .ub-dialog-error{margin:.5rem 0 0;padding:.5rem .75rem}
 .ub-dialog-field .form-control,.ub-dialog-field .form-select{display:block;box-sizing:border-box;width:100%;max-width:none}`;
 
@@ -155,6 +157,59 @@ function createField(variable) {
 }
 
 /**
+ * Search box that filters the options of a list or the checkboxes.
+ */
+function createSearch(field) {
+  const search = document.createElement('input');
+  const isSelect = field.tagName === 'SELECT';
+  const all = isSelect ? [...field.options].map((option) => ({ value: option.value, text: option.textContent })) : null;
+
+  search.type = 'search';
+  search.className = 'form-control ub-dialog-search';
+  search.placeholder = text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCH', 'Search');
+  search.setAttribute('aria-label', search.placeholder);
+
+  if (isSelect) {
+    // Show the list open, so the filtered options are visible
+    field.size = Math.min(8, Math.max(2, all.length));
+  }
+
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+    }
+  });
+
+  search.addEventListener('input', () => {
+    const term = search.value.trim().toLowerCase();
+    const match = (label) => term === '' || label.toLowerCase().includes(term);
+
+    if (isSelect) {
+      const current = field.value;
+      field.textContent = '';
+      all.filter((option) => match(option.text)).forEach((option) => {
+        const el = document.createElement('option');
+        el.value = option.value;
+        el.textContent = option.text;
+        field.appendChild(el);
+      });
+
+      if ([...field.options].some((option) => option.value === current)) {
+        field.value = current;
+      } else if (field.options.length) {
+        field.selectedIndex = 0;
+      }
+    } else {
+      field.querySelectorAll('.form-check').forEach((row) => {
+        row.hidden = !match(row.textContent);
+      });
+    }
+  });
+
+  return search;
+}
+
+/**
  * Form with one field per variable. Enter in a single line field submits.
  * Required fields must be filled in before the form submits.
  */
@@ -220,7 +275,13 @@ function buildForm(variables, onSubmit) {
       });
     }
 
-    wrap.append(label, field);
+    wrap.appendChild(label);
+
+    if (variable.searchable && (field.tagName === 'SELECT' || group)) {
+      wrap.appendChild(createSearch(field));
+    }
+
+    wrap.appendChild(field);
 
     if (error) {
       wrap.appendChild(error);
