@@ -31,7 +31,9 @@ const ROOT = path.resolve(__dirname, '..');
 const REPO = 'Tazzios/Universal-buttons';
 const MANIFEST = 'universalbuttons.xml';
 // Folders that go into the zip, next to the manifest.
-const FOLDERS = ['services', 'src', 'layouts', 'media', 'language'];
+const FOLDERS = ['services', 'src', 'layouts', 'media', 'language', 'presets'];
+// Files that go into the zip, next to the manifest.
+const FILES = ['script.php'];
 const CHANGELOG_URL = `https://raw.githubusercontent.com/${REPO}/main/changelog.xml`;
 // Joomla versions that are offered the update (regular expression on the Joomla version).
 const TARGET_PLATFORM = '(5|6)\\..*';
@@ -213,6 +215,7 @@ function filesIn(dir) {
 function pluginFiles() {
   return [
     [MANIFEST, Buffer.from(read(MANIFEST))],
+    ...FILES.map((f) => [f, fs.readFileSync(path.join(ROOT, f))]),
     ...FOLDERS.flatMap((dir) => filesIn(dir)),
   ];
 }

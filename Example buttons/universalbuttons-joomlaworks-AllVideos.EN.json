@@ -1,0 +1,69 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "AllVideos",
+      "Buttonicon": "play",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "{%1}%2|%3|%4|%5{/%1}",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Provider / format",
+          "fieldtype": "list",
+          "listoptions": "youtube=YouTube\nvimeo=Vimeo\ndailymotion=Dailymotion\nfacebook=Facebook\ntwitch=Twitch\nsoundcloud=SoundCloud\nmixcloud=Mixcloud\nflickr=Flickr\nmp4=MP4 (local file)\nmp4remote=MP4 (remote URL)\nwebm=WebM (local file)\nmp3=MP3 (local file)\nmp3remote=MP3 (remote URL)",
+          "query": "",
+          "separator": ",",
+          "searchable": "1",
+          "variabledefault": "youtube",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Video ID, URL or file name (without extension)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables2": {
+          "Variablelabel": "Width (empty = default)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables3": {
+          "Variablelabel": "Height (empty = default)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables4": {
+          "Variablelabel": "Autoplay",
+          "fieldtype": "list",
+          "listoptions": "=(default)\n1=On",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    }
+  }
+}

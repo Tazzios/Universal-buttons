@@ -1,0 +1,112 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "Tabs",
+      "Buttonicon": "folder",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "{tab=%1}\n%2\n[[{tab=%3}\n%4\n]][[{tab=%5}\n%6\n]]{/tabs}",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Tab 1 title",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Tab 1 content",
+          "fieldtype": "textarea",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables2": {
+          "Variablelabel": "Tab 2 title",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables3": {
+          "Variablelabel": "Tab 2 content",
+          "fieldtype": "textarea",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables4": {
+          "Variablelabel": "Tab 3 title",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables5": {
+          "Variablelabel": "Tab 3 content",
+          "fieldtype": "textarea",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    },
+    "buttons1": {
+      "Buttonlabel": "Slider",
+      "Buttonicon": "list",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "{slider=%1}\n%2\n{/slider}",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Slider title",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Slider content",
+          "fieldtype": "textarea",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    }
+  }
+}
