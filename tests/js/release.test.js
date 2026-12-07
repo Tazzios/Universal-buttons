@@ -64,8 +64,16 @@ test('a release without changelog entries is refused', () => {
 });
 
 test('the current Changelog.md can be released', () => {
-  const out = releaseChangelog(read('Changelog.md'), '9.9.9', 'December 2026');
-  assert.ok(releaseNotes(out, '9.9.9').startsWith('- '));
+  const log = read('Changelog.md');
+  if (/^unreleased\s*$/im.test(log)) {
+    const out = releaseChangelog(log, '9.9.9', 'December 2026');
+    assert.ok(releaseNotes(out, '9.9.9').startsWith('- '));
+  } else {
+    // The Release workflow runs "prepare" before the tests: then the Unreleased
+    // section is already the section of the manifest version.
+    const version = read('universalbuttons.xml').match(/<version>([^<]*)<\/version>/)[1].trim();
+    assert.ok(releaseNotes(log, version).startsWith('- '), `Changelog.md has notes for V${version}`);
+  }
 });
 
 test('update-xml keeps old entries and adds the new version', () => {
