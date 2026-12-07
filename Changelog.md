@@ -1,4 +1,4 @@
-Unreleased  
+V2.0.0 December 2026  
 Changed: Joomla 6 plugin structure (services/, src/, media/, namespace)  
 Changed: One dialog with all input fields instead of a prompt per variable  
 New: Settings and dialog are translatable, English and Dutch language files  
