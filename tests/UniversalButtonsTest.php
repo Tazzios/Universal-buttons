@@ -349,6 +349,75 @@ final class UniversalButtonsTest extends TestCase
 		$this->assertSame(array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'b')), $field['options']);
 	}
 
+	public function testSwitchGetsTextForOnAndOff(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1 %2', array(
+			(object) array('fieldtype' => 'switch', 'switchon' => 'ja', 'switchoff' => 'nee'),
+			(object) array('fieldtype' => 'switch'),
+		));
+
+		$this->assertSame('ja', $options['variables'][0]['on']);
+		$this->assertSame('nee', $options['variables'][0]['off']);
+		$this->assertSame('1', $options['variables'][1]['on']);
+		$this->assertSame('', $options['variables'][1]['off']);
+	}
+
+	public function testDateGetsFormatAndColorNoExtras(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1 %2 %3', array(
+			(object) array('fieldtype' => 'date', 'dateformat' => 'Y/m/d'),
+			(object) array('fieldtype' => 'date', 'dateformat' => ' '),
+			(object) array('fieldtype' => 'color', 'dateformat' => 'Y'),
+		));
+
+		$this->assertSame('Y/m/d', $options['variables'][0]['format']);
+		$this->assertSame('d-m-Y', $options['variables'][1]['format']);
+		$this->assertSame('color', $options['variables'][2]['type']);
+		$this->assertArrayNotHasKey('format', $options['variables'][2]);
+	}
+
+	public function testNumberGetsOnlyNumericLimits(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array(
+			(object) array('fieldtype' => 'number', 'numbermin' => '0', 'numbermax' => 'evil', 'numberstep' => '0.5'),
+		));
+		$field = $options['variables'][0];
+
+		$this->assertSame('0', $field['min']);
+		$this->assertSame('0.5', $field['step']);
+		$this->assertArrayNotHasKey('max', $field);
+	}
+
+	public function testFieldTypesAreSortedOnTextWithAutomaticFirst(): void
+	{
+		$field          = new \Tazzios\Plugin\EditorsXtd\UniversalButtons\Field\FieldtypelistField();
+		$field->options = array(
+			(object) array('value' => 'text', 'text' => 'Text field'),
+			(object) array('value' => '', 'text' => 'Automatic'),
+			(object) array('value' => 'color', 'text' => 'Color'),
+			(object) array('value' => 'date', 'text' => 'Date'),
+		);
+		$method = new \ReflectionMethod($field, 'getOptions');
+		$method->setAccessible(true);
+
+		$this->assertSame(array('', 'color', 'date', 'text'), array_column($method->invoke($field), 'value'));
+	}
+
+	public function testRadioGetsOptionsAndReadonlyKeepsItsText(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1 %2', array(
+			(object) array('fieldtype' => 'radio', 'listoptions' => "a=A\nb"),
+			(object) array('fieldtype' => 'readonly', 'variabledefault' => 'Info', 'listoptions' => 'x', 'required' => '1'),
+		));
+
+		$this->assertSame('radio', $options['variables'][0]['type']);
+		$this->assertSame(array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'b')), $options['variables'][0]['options']);
+		$this->assertSame('readonly', $options['variables'][1]['type']);
+		$this->assertSame('Info', $options['variables'][1]['value']);
+		$this->assertFalse($options['variables'][1]['required']);
+		$this->assertArrayNotHasKey('options', $options['variables'][1]);
+	}
+
 	// --- photo finder ---------------------------------------------------
 
 	private function photoVariable(array $overrides = array())

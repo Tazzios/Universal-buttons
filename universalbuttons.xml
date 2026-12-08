@@ -61,7 +61,7 @@
 							<form>
 								<field name="Variablelabel" type="text" default="" maxlength="200"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLELABEL_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLELABEL_DESC" />
-								<field name="fieldtype" type="list" default=""
+								<field name="fieldtype" type="fieldtypelist" default=""
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DESC">
 									<option value="">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_AUTO</option>
 									<option value="text">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_TEXT</option>
@@ -71,6 +71,12 @@
 									<option value="dblist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBLIST</option>
 									<option value="dbmultilist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBMULTILIST</option>
 									<option value="photo">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_PHOTO</option>
+									<option value="switch">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_SWITCH</option>
+									<option value="date">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DATE</option>
+									<option value="color">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_COLOR</option>
+									<option value="number">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_NUMBER</option>
+									<option value="radio">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_RADIO</option>
+									<option value="readonly">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_READONLY</option>
 								</field>
 								<field name="photosource" type="list" default="joomgallery" showon="fieldtype:photo"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOSOURCE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOSOURCE_DESC">
@@ -88,7 +94,7 @@
 									<option value="title">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_TITLE</option>
 									<option value="tag" showon="photosource:phocagallery">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_TAG</option>
 								</field>
-								<field name="listoptions" type="textarea" default="" rows="4" showon="fieldtype:list,multilist"
+								<field name="listoptions" type="textarea" default="" rows="4" showon="fieldtype:list,multilist,radio"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_DESC" />
 								<field name="query" type="textarea" default="" rows="4" filter="raw" showon="fieldtype:dblist,dbmultilist"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_QUERY_DESC" />
@@ -99,9 +105,21 @@
 									<option value="0">JNO</option>
 									<option value="1">JYES</option>
 								</field>
+								<field name="switchon" type="text" default="" filter="raw" showon="fieldtype:switch"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SWITCHON_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SWITCHON_DESC" />
+								<field name="switchoff" type="text" default="" filter="raw" showon="fieldtype:switch"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SWITCHOFF_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_SWITCHOFF_DESC" />
+								<field name="dateformat" type="text" default="d-m-Y" showon="fieldtype:date"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_DATEFORMAT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_DATEFORMAT_DESC" />
+								<field name="numbermin" type="text" default="" showon="fieldtype:number"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_NUMBERMIN_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_NUMBERMIN_DESC" />
+								<field name="numbermax" type="text" default="" showon="fieldtype:number"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_NUMBERMAX_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_NUMBERMAX_DESC" />
+								<field name="numberstep" type="text" default="" showon="fieldtype:number"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_NUMBERSTEP_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_NUMBERSTEP_DESC" />
 								<field name="variabledefault" type="textarea" default="" rows="2" filter="raw"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLEDEFAULT_DESC" />
-								<field name="required" type="radio" default="0" layout="joomla.form.field.radio.switcher"
+								<field name="required" type="radio" default="0" layout="joomla.form.field.radio.switcher" showon="fieldtype!:readonly"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_REQUIRED_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_REQUIRED_DESC">
 									<option value="0">JNO</option>
 									<option value="1">JYES</option>

@@ -104,11 +104,14 @@ function text(key, fallback) {
 /**
  * Group of checkboxes that behaves like one field: value is the checked values
  * joined with the separator, required means at least one checked.
+ * With type radio it is a group of radio buttons: one value.
  */
 function createCheckboxes(variable) {
   const group = document.createElement('fieldset');
   const separator = variable.separator === undefined ? ',' : String(variable.separator);
-  const preset = String(variable.value) === '' ? [] : String(variable.value).split(separator).map((v) => v.trim());
+  const radio = variable.type === 'radio';
+  const values = radio ? [String(variable.value)] : String(variable.value).split(separator).map((v) => v.trim());
+  const preset = String(variable.value) === '' ? [] : values;
   const boxes = [];
 
   group.className = 'ub-checkboxes';
@@ -119,7 +122,8 @@ function createCheckboxes(variable) {
     const label = document.createElement('label');
 
     wrap.className = 'form-check';
-    box.type = 'checkbox';
+    box.type = radio ? 'radio' : 'checkbox';
+    box.required = radio && !!variable.required;
     box.className = 'form-check-input';
     box.value = option.value;
     box.checked = preset.includes(option.value);
@@ -143,18 +147,83 @@ function createCheckboxes(variable) {
       group.dataset.id = id;
       boxes.forEach((box, i) => {
         box.id = `${id}-${i}`;
+        if (radio) {
+          box.name = id;
+        }
         box.nextSibling.htmlFor = box.id;
       });
     },
   });
   group.focus = () => boxes.length && boxes[0].focus();
   group.validate = () => {
-    if (variable.required && boxes.length && !boxes.some((box) => box.checked)) {
+    if (!radio && variable.required && boxes.length && !boxes.some((box) => box.checked)) {
       boxes[0].setCustomValidity(text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_CHOOSE_ONE', 'Choose at least one option.'));
     }
   };
 
   return group;
+}
+
+/**
+ * One checkbox that behaves like one field: value is the text for on or off,
+ * required means it must be checked.
+ */
+function createSwitch(variable) {
+  const group = document.createElement('fieldset');
+  const wrap = document.createElement('div');
+  const box = document.createElement('input');
+  const label = document.createElement('label');
+
+  group.className = 'ub-checkboxes';
+  wrap.className = 'form-check';
+  box.type = 'checkbox';
+  box.className = 'form-check-input';
+  box.checked = String(variable.value) === variable.on;
+  box.required = !!variable.required;
+  label.className = 'form-check-label';
+  wrap.append(box, label);
+  group.appendChild(wrap);
+
+  // The text next to the checkbox follows the value, a dash when off is empty
+  const showText = () => {
+    label.textContent = group.value || '\u2014';
+  };
+  box.addEventListener('change', showText);
+
+  Object.defineProperty(group, 'value', {
+    get: () => (box.checked ? variable.on : variable.off),
+  });
+  Object.defineProperty(group, 'id', {
+    get: () => group.dataset.id || '',
+    set: (id) => {
+      group.dataset.id = id;
+      box.id = `${id}-0`;
+      label.htmlFor = box.id;
+    },
+  });
+  group.focus = () => box.focus();
+  showText();
+
+  return group;
+}
+
+/**
+ * Value of a date field (yyyy-mm-dd) in a format with d, j, m, n, Y and y;
+ * a backslash keeps the next character. Anything else than a date is kept.
+ */
+export function formatDate(value, format) {
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!date) {
+    return value;
+  }
+
+  const [, year, month, day] = date;
+  const parts = {
+    d: day, j: String(Number(day)), m: month, n: String(Number(month)), Y: year, y: year.slice(2),
+  };
+
+  return String(format).replace(/\\(.)|([djmnYy])/g, (match, literal, token) => (token ? parts[token] : literal));
 }
 
 /**
@@ -351,12 +420,16 @@ function createField(variable) {
   const type = variable.type || (String(variable.value).includes('\n') ? 'textarea' : 'text');
   let field;
 
-  if (type === 'checkboxes') {
+  if (type === 'checkboxes' || type === 'radio') {
     return createCheckboxes(variable);
   }
 
   if (type === 'photo') {
     return createPhoto(variable);
+  }
+
+  if (type === 'switch') {
+    return createSwitch(variable);
   }
 
   if (type === 'list') {
@@ -368,14 +441,29 @@ function createField(variable) {
       el.textContent = option.text;
       field.appendChild(el);
     });
-  } else if (type === 'textarea') {
+  } else if (type === 'textarea' || (type === 'readonly' && String(variable.value).includes('\n'))) {
     field = document.createElement('textarea');
     field.className = 'form-control';
     field.rows = 4;
   } else {
     field = document.createElement('input');
     field.className = 'form-control';
-    field.type = 'text';
+    field.type = ['date', 'color', 'number'].includes(type) ? type : 'text';
+
+    if (type === 'color') {
+      field.className += ' form-control-color';
+    }
+
+    if (type === 'date') {
+      field.ubFormat = (value) => formatDate(value, variable.format);
+    }
+
+    // Before the value, so the browser does not round it to whole numbers
+    ['min', 'max', 'step'].forEach((name) => {
+      if (variable[name] !== undefined) {
+        field.setAttribute(name, variable[name]);
+      }
+    });
   }
 
   // A list without (matching) default keeps its first option selected
@@ -383,6 +471,7 @@ function createField(variable) {
     field.value = variable.value;
   }
 
+  field.readOnly = type === 'readonly';
   field.required = !!variable.required;
 
   return field;
@@ -539,7 +628,7 @@ function buildForm(variables, onSubmit) {
         }
       }
     },
-    values: () => fields.map((field) => field.value),
+    values: () => fields.map((field) => (field.ubFormat ? field.ubFormat(field.value) : field.value)),
   };
 }
 

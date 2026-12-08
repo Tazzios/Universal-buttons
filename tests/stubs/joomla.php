@@ -67,6 +67,18 @@ namespace Joomla\CMS\Editor\Button {
 	}
 }
 
+namespace Joomla\CMS\Form\Field {
+	class ListField
+	{
+		public $options = array();
+
+		protected function getOptions()
+		{
+			return $this->options;
+		}
+	}
+}
+
 namespace Joomla\CMS\Language {
 	class Text
 	{

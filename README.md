@@ -13,11 +13,22 @@ Has your favorite content plugin no button? Create one yourself.
  - Unlimited buttons with one extension, each with its own label, icon and user groups
  - **Popup**: open a page of your site in a popup, with an icon to open it in a new window
  - **Dialog**: insert text or HTML; variables are asked in a dialog before inserting
- - Variable field types: text field, text area, list, list (multiple), database list, database list (multiple)
+ - Variable field types: text field, text area, list, list (multiple), database list, database list (multiple), photo finder, switch, date, color, number, radio buttons, read-only text
  - Searchable lists and required fields
  - Optional parts with `[[ ]]`: left out when a variable is empty
  - Icon picker with the TinyMCE icons
  - Export and import of buttons
+
+### Switch, date, color, number, radio buttons and read-only text
+
+| Field type | Settings | Value in the code |
+| --- | --- | --- |
+| Switch | text when on (empty: `1`), text when off | the on or off text |
+| Date | date format with `d j m n Y y`, default `d-m-Y` | the date in that format; default value as `yyyy-mm-dd` |
+| Color | - | `#rrggbb`, without default `#000000` |
+| Number | minimum, maximum, step (empty: whole numbers) | the number |
+| Radio buttons | options, as for a list | the value of the chosen option |
+| Read-only text | the text as default value | that text; also usable as information only |
 
 ![Dialog with a searchable database list, a list and a text field](documentation/dialog.png)
 
