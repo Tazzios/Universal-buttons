@@ -10,6 +10,7 @@ namespace Tazzios\Plugin\EditorsXtd\UniversalButtons\Extension;
 use Joomla\CMS\Editor\Button\Button;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
@@ -53,6 +54,31 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     public const SCRIPT_ASSET = 'plg_editors-xtd_universalbuttons.dialog';
 
     /**
+     * Sources of the photo finder field, the first is the default.
+     */
+    public const PHOTO_SOURCES = ['joomgallery', 'mediafolder', 'phocagallery'];
+
+    /**
+     * Files the media folder source shows.
+     */
+    public const MEDIA_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg'];
+
+    /**
+     * Most files the media folder source looks at.
+     */
+    public const MEDIA_MAX_FILES = 5000;
+
+    /**
+     * What a photo finder field gives the code, the first is the default.
+     */
+    public const PHOTO_OUTPUTS = ['id', 'url', 'title', 'tag'];
+
+    /**
+     * Photos per page of the photo finder.
+     */
+    public const PHOTO_PAGE_SIZE = 24;
+
+    /**
      * Load the language file on instantiation.
      *
      * @var boolean
@@ -61,7 +87,10 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
 
     public static function getSubscribedEvents(): array
     {
-        return ['onEditorButtonsSetup' => 'onEditorButtonsSetup'];
+        return [
+            'onEditorButtonsSetup'   => 'onEditorButtonsSetup',
+            'onAjaxUniversalbuttons' => 'onAjaxUniversalbuttons',
+        ];
     }
 
     /**
@@ -165,9 +194,19 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 $value->code ?? '',
                 (array) ($value->variables ?? []),
                 $value->Buttonlabel ?? '',
-                [$this, 'loadQueryOptions']
+                [$this, 'loadQueryOptions'],
+                $this->photoEndpoint()
             )
         );
+    }
+
+    /**
+     * Url of the photo finder search (com_ajax), with the form token.
+     */
+    private function photoEndpoint(): string
+    {
+        return Uri::base(true) . '/index.php?option=com_ajax&plugin=universalbuttons&group=editors-xtd&format=json&'
+            . Session::getFormToken() . '=1';
     }
 
     /**
@@ -193,6 +232,10 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_CHOOSE_ONE');
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCH');
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_NEW_WINDOW');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_NONE');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_ERROR');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_MORE');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_CHOOSE');
         Text::script('JCANCEL');
         Text::script('JCLOSE');
     }
@@ -258,9 +301,10 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     /**
      * Options for the "universalbuttons" action: the code and one field per variable.
      */
-    public static function buildDialogOptions($code, array $variables, $title = '', ?callable $loadQuery = null): array
+    public static function buildDialogOptions($code, array $variables, $title = '', ?callable $loadQuery = null, string $photoEndpoint = ''): array
     {
         $fields = [];
+        $types  = ['text', 'textarea', 'list', 'multilist', 'dblist', 'dbmultilist', 'photo'];
 
         foreach ($variables as $variable) {
             $variable = (object) $variable;
@@ -268,9 +312,20 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
             $field    = [
                 'label'    => (string) ($variable->Variablelabel ?? ''),
                 'value'    => (string) ($variable->variabledefault ?? ''),
-                'type'     => \in_array($type, ['text', 'textarea', 'list', 'multilist', 'dblist', 'dbmultilist'], true) ? $type : '',
+                'type'     => \in_array($type, $types, true) ? $type : '',
                 'required' => !empty($variable->required),
             ];
+
+            if ($field['type'] === 'photo') {
+                $field['source']   = self::photoSource($variable->photosource ?? '');
+                $field['output']   = \in_array($variable->photooutput ?? '', self::PHOTO_OUTPUTS, true)
+                    ? (string) $variable->photooutput : self::PHOTO_OUTPUTS[0];
+                $field['endpoint'] = $photoEndpoint;
+
+                if ($field['source'] === 'mediafolder') {
+                    $field['folder'] = (string) self::photoFolder($variable->photofolder ?? '');
+                }
+            }
 
             if (\in_array($field['type'], ['list', 'multilist', 'dblist', 'dbmultilist'], true)) {
                 $field['searchable'] = !empty($variable->searchable);
@@ -392,5 +447,359 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
         $db->setQuery(rtrim(trim($query), ';'), 0, self::MAX_LIST_ROWS);
 
         return self::rowsToOptions((array) $db->loadAssocList());
+    }
+
+    /**
+     * A known photo source, otherwise the default one.
+     */
+    public static function photoSource($source): string
+    {
+        return \in_array($source, self::PHOTO_SOURCES, true) ? (string) $source : self::PHOTO_SOURCES[0];
+    }
+
+    /**
+     * com_ajax: index.php?option=com_ajax&plugin=universalbuttons&group=editors-xtd&format=json
+     * &source=joomgallery&q=term&page=1&<token>=1. The result is {items: [{id, title, thumb, url}], more}.
+     */
+    public function onAjaxUniversalbuttons($event): void
+    {
+        $result = $this->photoRequest();
+
+        if (method_exists($event, 'addResult')) {
+            $event->addResult($result);
+
+            return;
+        }
+
+        // Older event classes keep the results in the "result" argument
+        $results   = (array) $event->getArgument('result', []);
+        $results[] = $result;
+        $event->setArgument('result', $results);
+    }
+
+    /**
+     * Checks the token and the user, then searches the photos.
+     *
+     * @throws  \RuntimeException  403 when the request is not allowed
+     */
+    public function photoRequest(): array
+    {
+        $app   = $this->getApplication();
+        $input = $app->getInput();
+        $user  = $app->getIdentity();
+
+        // Not Session::checkToken(): that redirects (303) when the session is new, a JSON request needs an error
+        if (!$input->get(Session::getFormToken(), '', 'alnum')) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN_NOTICE'), 403);
+        }
+
+        $source = (string) $input->getCmd('source', '');
+        $folder = self::photoFolder($input->getString('folder', ''));
+
+        if (
+            !$user || $user->guest || $folder === null
+            || !$this->canUsePhotoSource((array) $user->getAuthorisedGroups(), $source, $folder)
+        ) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        return $this->searchPhotos(
+            $source,
+            (string) $input->getString('q', ''),
+            (int) $input->getInt('page', 1),
+            (array) $user->getAuthorisedViewLevels(),
+            $folder
+        );
+    }
+
+    /**
+     * Folder below images/ as "a/b" ("" is images/ itself), null when it is not allowed
+     * (.., hidden folders, odd characters). "-1" (folderlist "none") is images/ too.
+     */
+    public static function photoFolder($folder): ?string
+    {
+        $folder = trim(str_replace('\\', '/', (string) $folder), '/ ');
+
+        if ($folder === '' || $folder === '-1') {
+            return '';
+        }
+
+        foreach (explode('/', $folder) as $part) {
+            if ($part === '' || $part[0] === '.' || !preg_match('/^[\w\- ]+$/u', $part)) {
+                return null;
+            }
+        }
+
+        return $folder;
+    }
+
+    /**
+     * Only when one of the buttons the user may use has a photo field with this
+     * source (and for the media folder: this folder).
+     */
+    public function canUsePhotoSource(array $userGroups, string $source, string $folder = ''): bool
+    {
+        if (!\in_array($source, self::PHOTO_SOURCES, true)) {
+            return false;
+        }
+
+        foreach ((array) $this->params->get('buttons') as $button) {
+            $button = (object) $button;
+
+            if ((string) ($button->style ?? '0') !== '1' || !self::isAuthorised($userGroups, $button->usergroups ?? null)) {
+                continue;
+            }
+
+            foreach ((array) ($button->variables ?? []) as $variable) {
+                $variable = (object) $variable;
+
+                if (($variable->fieldtype ?? '') !== 'photo' || self::photoSource($variable->photosource ?? '') !== $source) {
+                    continue;
+                }
+
+                if ($source !== 'mediafolder' || self::photoFolder($variable->photofolder ?? '') === $folder) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * One page of photos from a source.
+     *
+     * @return  array  ['items' => [['id', 'title', 'thumb', 'url'], ...], 'more' => bool]
+     */
+    public function searchPhotos(string $source, string $term, int $page, array $viewLevels, string $folder = ''): array
+    {
+        $page  = min(1000, max(1, $page));
+        $term  = trim(mb_substr($term, 0, 100));
+
+        switch ($source) {
+            case 'joomgallery':
+                $db  = $this->getDatabase();
+                $sql = self::joomGalleryQuery($db, $term, $viewLevels);
+                break;
+
+            case 'phocagallery':
+                $db  = $this->getDatabase();
+                $sql = self::phocaGalleryQuery($db, $term, $viewLevels);
+                break;
+
+            case 'mediafolder':
+                return self::searchMediaFolder($this->imagesRoot(), $folder, $term, $page, Uri::root(true));
+
+            default:
+                throw new \RuntimeException('Unknown photo source', 400);
+        }
+
+        // Limit through setQuery (not in the SQL): one row more tells if there is a next page
+        $db->setQuery($sql, ($page - 1) * self::PHOTO_PAGE_SIZE, self::PHOTO_PAGE_SIZE + 1);
+        $rows = (array) $db->loadAssocList();
+        $more = \count($rows) > self::PHOTO_PAGE_SIZE;
+        $root = Uri::root(true);
+        $items = [];
+
+        foreach (\array_slice($rows, 0, self::PHOTO_PAGE_SIZE) as $row) {
+            $items[] = $source === 'phocagallery' ? self::phocaGalleryItem($row, $root) : self::joomGalleryItem($row, $root);
+        }
+
+        return ['items' => $items, 'more' => $more, 'page' => $page];
+    }
+
+    private static function joomGalleryItem(array $row, string $root): array
+    {
+        $id = (int) $row['id'];
+
+        return [
+            'id'    => $id,
+            'title' => (string) $row['title'],
+            'thumb' => $root . '/index.php?option=com_joomgallery&view=image&format=raw&type=thumbnail&id=' . $id,
+            'url'   => 'index.php?option=com_joomgallery&view=image&format=raw&type=detail&id=' . $id,
+        ];
+    }
+
+    /**
+     * Phoca Gallery keeps "folder/img.jpg" relative to images/phocagallery/, the
+     * medium thumbnail is folder/thumbs/phoca_thumb_m_img.jpg. External images
+     * (no filename) have their thumbnail and large image urls in extm and extl.
+     * The tag is the article tag of the Phoca Gallery content plugin.
+     */
+    public static function phocaGalleryItem(array $row, string $root): array
+    {
+        $id       = (int) $row['id'];
+        $catid    = (int) $row['catid'];
+        $filename = trim(str_replace('\\', '/', (string) ($row['filename'] ?? '')), '/');
+        $encode   = function ($path) {
+            return implode('/', array_map('rawurlencode', explode('/', $path)));
+        };
+
+        if ($filename !== '') {
+            $dir   = \dirname($filename);
+            $thumb = $root . '/' . $encode('images/phocagallery/' . ($dir === '.' ? '' : $dir . '/') . 'thumbs/phoca_thumb_m_' . basename($filename));
+            $url   = 'images/phocagallery/' . $filename;
+        } else {
+            $thumb = (string) ($row['extm'] ?? '');
+            $url   = (string) ($row['extl'] ?? '');
+        }
+
+        return [
+            'id'    => $id,
+            'title' => (string) $row['title'],
+            'thumb' => $thumb,
+            'url'   => $url,
+            'tag'   => '{phocagallery view=category|categoryid=' . $catid . '|imageid=' . $id . '}',
+        ];
+    }
+
+    /**
+     * Published, approved Phoca Gallery images in a published, approved category
+     * the user may view (images have no access level of their own), newest
+     * first. Term: title and tags, a number also the ID.
+     */
+    public static function phocaGalleryQuery($db, string $term, array $viewLevels): string
+    {
+        $levels = implode(',', array_map('intval', $viewLevels ?: [1]));
+        $where  = [
+            'a.published = 1',
+            'a.approved = 1',
+            'c.published = 1',
+            'c.approved = 1',
+            'c.access IN (' . $levels . ')',
+        ];
+
+        if ($term !== '') {
+            $like  = $db->quote('%' . $db->escape($term, true) . '%', false);
+            $match = [
+                'a.title LIKE ' . $like,
+                'EXISTS (SELECT 1 FROM #__phocagallery_tags_ref AS r'
+                    . ' INNER JOIN #__phocagallery_tags AS t ON t.id = r.tagid'
+                    . ' WHERE r.imgid = a.id AND t.published = 1 AND t.title LIKE ' . $like . ')',
+            ];
+
+            if (ctype_digit($term)) {
+                $match[] = 'a.id = ' . (int) $term;
+            }
+
+            $where[] = '(' . implode(' OR ', $match) . ')';
+        }
+
+        return 'SELECT a.id, a.catid, a.title, a.filename, a.extm, a.extl FROM #__phocagallery AS a'
+            . ' INNER JOIN #__phocagallery_categories AS c ON c.id = a.catid'
+            . ' WHERE ' . implode(' AND ', $where)
+            . ' ORDER BY a.id DESC';
+    }
+
+    /**
+     * Images folder of the site; a test can point it elsewhere.
+     *
+     * @var  string|null
+     */
+    public $imagesPath = null;
+
+    private function imagesRoot(): string
+    {
+        return $this->imagesPath ?? JPATH_ROOT . '/images';
+    }
+
+    /**
+     * Image files in images/<folder> and its subfolders, newest first. The term
+     * is searched in the path (folder and file name). Id and url are the path
+     * from the site root ("images/a/b.jpg"), the thumbnail is the image itself.
+     */
+    public static function searchMediaFolder(string $imagesRoot, string $folder, string $term, int $page, string $rootPath): array
+    {
+        $base = realpath($imagesRoot);
+        $dir  = $base === false ? false : realpath($base . ($folder === '' ? '' : '/' . $folder));
+        $page = min(1000, max(1, $page));
+
+        // The folder must exist and stay inside images/ (also after following links)
+        if ($dir === false || !is_dir($dir) || ($dir !== $base && strpos($dir . DIRECTORY_SEPARATOR, $base . DIRECTORY_SEPARATOR) !== 0)) {
+            return ['items' => [], 'more' => false, 'page' => $page];
+        }
+
+        $files = [];
+        $term  = mb_strtolower($term);
+        $iter  = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::LEAVES_ONLY
+        );
+
+        foreach ($iter as $file) {
+            // Enough for a picker, and keeps a huge images folder fast
+            if (\count($files) >= self::MEDIA_MAX_FILES) {
+                break;
+            }
+
+            $relative = str_replace('\\', '/', substr($file->getPathname(), \strlen($base) + 1));
+
+            if (
+                !$file->isFile()
+                || !\in_array(strtolower($file->getExtension()), self::MEDIA_EXTENSIONS, true)
+                || preg_match('#(^|/)\.#', $relative)
+                || ($term !== '' && strpos(mb_strtolower($relative), $term) === false)
+            ) {
+                continue;
+            }
+
+            $files[] = [$relative, $file->getMTime()];
+        }
+
+        usort($files, function ($a, $b) {
+            return $b[1] <=> $a[1] ?: strcmp($a[0], $b[0]);
+        });
+
+        $items = [];
+
+        foreach (\array_slice($files, ($page - 1) * self::PHOTO_PAGE_SIZE, self::PHOTO_PAGE_SIZE) as [$relative]) {
+            $path    = 'images/' . $relative;
+            $items[] = [
+                'id'    => $path,
+                'title' => pathinfo($relative, PATHINFO_FILENAME),
+                'thumb' => $rootPath . '/' . implode('/', array_map('rawurlencode', explode('/', $path))),
+                'url'   => $path,
+            ];
+        }
+
+        return ['items' => $items, 'more' => \count($files) > $page * self::PHOTO_PAGE_SIZE, 'page' => $page];
+    }
+
+    /**
+     * Published, approved JoomGallery images the user may view, in a published
+     * category, newest first. The term is searched in the title and the tags,
+     * a number also matches the ID. Values are quoted, view levels are integers.
+     */
+    public static function joomGalleryQuery($db, string $term, array $viewLevels): string
+    {
+        $levels = implode(',', array_map('intval', $viewLevels ?: [1]));
+        $where  = [
+            'i.published = 1',
+            'i.approved = 1',
+            'c.published = 1',
+            'i.access IN (' . $levels . ')',
+            'c.access IN (' . $levels . ')',
+        ];
+
+        if ($term !== '') {
+            $like  = $db->quote('%' . $db->escape($term, true) . '%', false);
+            $match = [
+                'i.title LIKE ' . $like,
+                'EXISTS (SELECT 1 FROM #__joomgallery_tags_ref AS r'
+                    . ' INNER JOIN #__joomgallery_tags AS t ON t.id = r.tagid'
+                    . ' WHERE r.imgid = i.id AND t.published = 1 AND t.title LIKE ' . $like . ')',
+            ];
+
+            if (ctype_digit($term)) {
+                $match[] = 'i.id = ' . (int) $term;
+            }
+
+            $where[] = '(' . implode(' OR ', $match) . ')';
+        }
+
+        return 'SELECT i.id, i.title FROM #__joomgallery AS i'
+            . ' INNER JOIN #__joomgallery_categories AS c ON c.id = i.catid'
+            . ' WHERE ' . implode(' AND ', $where)
+            . ' ORDER BY i.id DESC';
     }
 }

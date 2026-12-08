@@ -348,4 +348,291 @@ final class UniversalButtonsTest extends TestCase
 		$this->assertTrue($field['searchable']);
 		$this->assertSame(array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'b')), $field['options']);
 	}
+
+	// --- photo finder ---------------------------------------------------
+
+	private function photoVariable(array $overrides = array())
+	{
+		return (object) array_merge(array(
+			'Variablelabel' => 'Foto', 'variabledefault' => '', 'fieldtype' => 'photo',
+			'photosource'   => 'joomgallery', 'photooutput' => 'url', 'required' => '1',
+		), $overrides);
+	}
+
+	private function photoPlugin(?array $buttons = null, $db = null)
+	{
+		$plugin = $this->plugin($buttons ?? array($this->dialog(array('variables' => array($this->photoVariable())))));
+		$plugin->setDatabase($db ?? new FakeDatabase());
+
+		return $plugin;
+	}
+
+	public function testPhotoFieldGetsSourceOutputAndEndpoint(): void
+	{
+		Uri::$rootPath = '/test';
+		$field = $this->photoPlugin()->buildButtons()[0]->getOptions()['variables'][0];
+
+		$this->assertSame(array(
+			'label' => 'Foto', 'value' => '', 'type' => 'photo', 'required' => true,
+			'source' => 'joomgallery', 'output' => 'url',
+			'endpoint' => '/test/administrator/index.php?option=com_ajax&plugin=universalbuttons&group=editors-xtd&format=json&abc123=1',
+		), $field);
+		$this->assertContains('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_NONE', Text::$scripts);
+	}
+
+	public function testPhotoFieldUnknownSourceAndOutputFallBackToDefaults(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array($this->photoVariable(array('photosource' => 'evil', 'photooutput' => 'evil'))));
+
+		$this->assertSame('joomgallery', $options['variables'][0]['source']);
+		$this->assertSame('id', $options['variables'][0]['output']);
+	}
+
+	public function testOtherFieldsGetNoPhotoOptions(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1', array((object) array('fieldtype' => 'text', 'photosource' => 'joomgallery')));
+
+		$this->assertArrayNotHasKey('source', $options['variables'][0]);
+		$this->assertArrayNotHasKey('endpoint', $options['variables'][0]);
+	}
+
+	public function testAjaxIsSubscribed(): void
+	{
+		$this->assertSame('onAjaxUniversalbuttons', UniversalButtons::getSubscribedEvents()['onAjaxUniversalbuttons']);
+	}
+
+	public function testPhotoSearchReturnsPageWithMore(): void
+	{
+		Uri::$rootPath = '/test';
+		$db       = new FakeDatabase();
+		$db->rows = array_map(function ($i) { return array('id' => (string) (100 - $i), 'title' => 'Foto ' . $i); }, range(1, 25));
+		$this->app->input->data = array('abc123' => '1', 'source' => 'joomgallery', 'q' => '', 'page' => '2');
+		$event    = new \Joomla\CMS\FakeAjaxEvent();
+
+		$this->photoPlugin(null, $db)->onAjaxUniversalbuttons($event);
+		$result = $event->results[0];
+
+		$this->assertSame(UniversalButtons::PHOTO_PAGE_SIZE, $db->offset);
+		$this->assertSame(UniversalButtons::PHOTO_PAGE_SIZE + 1, $db->limit);
+		$this->assertStringNotContainsStringIgnoringCase('LIMIT', $db->query);
+		$this->assertTrue($result['more']);
+		$this->assertCount(UniversalButtons::PHOTO_PAGE_SIZE, $result['items']);
+		$this->assertSame(array(
+			'id' => 99, 'title' => 'Foto 1',
+			'thumb' => '/test/index.php?option=com_joomgallery&view=image&format=raw&type=thumbnail&id=99',
+			'url' => 'index.php?option=com_joomgallery&view=image&format=raw&type=detail&id=99',
+		), $result['items'][0]);
+	}
+
+	public function testPhotoQueryFiltersPublishedAccessAndQuotesTerm(): void
+	{
+		$sql = UniversalButtons::joomGalleryQuery(new FakeDatabase(), "it's 50%_", array(1, '5 OR 1=1'));
+
+		$this->assertStringContainsString('i.published = 1', $sql);
+		$this->assertStringContainsString('i.approved = 1', $sql);
+		$this->assertStringContainsString('c.published = 1', $sql);
+		$this->assertStringContainsString('i.access IN (1,5)', $sql);
+		$this->assertStringContainsString("i.title LIKE '%it\\'s 50\\%\\_%'", $sql);
+		$this->assertStringContainsString('#__joomgallery_tags_ref', $sql);
+		$this->assertStringNotContainsString('1=1', $sql);
+		$this->assertStringNotContainsString('i.id =', $sql);
+	}
+
+	public function testPhotoQueryNumberAlsoMatchesId(): void
+	{
+		$this->assertStringContainsString('OR i.id = 42)', UniversalButtons::joomGalleryQuery(new FakeDatabase(), '42', array(1)));
+	}
+
+	public function testPhotoQueryWithoutTermHasNoLike(): void
+	{
+		$this->assertStringNotContainsString('LIKE', UniversalButtons::joomGalleryQuery(new FakeDatabase(), '', array(1)));
+	}
+
+	public function testPhotoPageIsClamped(): void
+	{
+		$db = new FakeDatabase();
+		$this->photoPlugin(null, $db)->searchPhotos('joomgallery', '', -5, array(1));
+
+		$this->assertSame(0, $db->offset);
+	}
+
+	public function testPhotoRequestNeedsToken(): void
+	{
+		$plugin = $this->photoPlugin();
+		$this->app->input->data = array('source' => 'joomgallery');
+
+		$this->expectExceptionCode(403);
+		$plugin->photoRequest();
+	}
+
+	public function testPhotoRequestRefusesGuest(): void
+	{
+		$plugin = $this->photoPlugin();
+		$this->app->user->guest = 1;
+		$this->app->input->data = array('abc123' => '1', 'source' => 'joomgallery');
+
+		$this->expectExceptionCode(403);
+		$plugin->photoRequest();
+	}
+
+	public function testPhotoRequestNeedsAButtonWithThatSourceForTheUser(): void
+	{
+		$plugin = $this->photoPlugin(array($this->dialog(array('usergroups' => array('8'), 'variables' => array($this->photoVariable())))));
+		$this->app->input->data = array('abc123' => '1', 'source' => 'joomgallery');
+
+		$this->expectExceptionCode(403);
+		$plugin->photoRequest();
+	}
+
+	public function testPhotoSourceMustBeUsedByAPhotoField(): void
+	{
+		$plugin = $this->photoPlugin(array($this->dialog()));
+
+		$this->assertFalse($plugin->canUsePhotoSource(array(1), 'joomgallery'));
+		$this->assertFalse($this->photoPlugin()->canUsePhotoSource(array(1), 'other'));
+		$this->assertTrue($this->photoPlugin()->canUsePhotoSource(array(1), 'joomgallery'));
+	}
+
+	// --- photo finder: media folder -------------------------------------
+
+	private $images;
+
+	private function images()
+	{
+		$this->images = sys_get_temp_dir() . '/ub-images-' . uniqid();
+		$files = array('a.jpg' => 1000, 'Zee/strand 1.JPG' => 3000, 'Zee/strand2.png' => 2000, 'Zee/notes.txt' => 4000, '.hidden/x.jpg' => 5000, 'Zee/.y.jpg' => 5000);
+
+		foreach ($files as $file => $time) {
+			@mkdir(dirname($this->images . '/' . $file), 0777, true);
+			file_put_contents($this->images . '/' . $file, 'x');
+			touch($this->images . '/' . $file, $time);
+		}
+
+		@mkdir(dirname($this->images) . '/ub-outside-' . basename($this->images));
+
+		return $this->images;
+	}
+
+	protected function tearDown(): void
+	{
+		if ($this->images && is_dir($this->images)) {
+			$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->images, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+			foreach ($it as $f) {
+				$f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname());
+			}
+			rmdir($this->images);
+			@rmdir(dirname($this->images) . '/ub-outside-' . basename($this->images));
+		}
+	}
+
+	public function testMediaFolderListsImagesNewestFirst(): void
+	{
+		$result = UniversalButtons::searchMediaFolder($this->images(), '', '', 1, '/test');
+
+		$this->assertSame(array('images/Zee/strand 1.JPG', 'images/Zee/strand2.png', 'images/a.jpg'), array_column($result['items'], 'id'));
+		$this->assertSame(array(
+			'id' => 'images/Zee/strand 1.JPG', 'title' => 'strand 1',
+			'thumb' => '/test/images/Zee/strand%201.JPG', 'url' => 'images/Zee/strand 1.JPG',
+		), $result['items'][0]);
+		$this->assertFalse($result['more']);
+	}
+
+	public function testMediaFolderSearchesPathAndUsesFolder(): void
+	{
+		$root = $this->images();
+
+		$this->assertSame(array('images/Zee/strand2.png'), array_column(UniversalButtons::searchMediaFolder($root, '', 'STRAND2', 1, '')['items'], 'id'));
+		$this->assertCount(2, UniversalButtons::searchMediaFolder($root, 'Zee', '', 1, '')['items']);
+		$this->assertCount(2, UniversalButtons::searchMediaFolder($root, '', 'zee/', 1, '')['items']);
+		$this->assertSame(array(), UniversalButtons::searchMediaFolder($root, 'nope', '', 1, '')['items']);
+	}
+
+	public function testMediaFolderStaysInsideImages(): void
+	{
+		$root = $this->images();
+
+		$this->assertSame(array(), UniversalButtons::searchMediaFolder($root, '../ub-outside-' . basename($root), '', 1, '')['items']);
+	}
+
+	public function testPhotoFolderIsNormalisedOrRefused(): void
+	{
+		$this->assertSame('', UniversalButtons::photoFolder(''));
+		$this->assertSame('', UniversalButtons::photoFolder('-1'));
+		$this->assertSame('a/b c', UniversalButtons::photoFolder('/a\\b c/'));
+		$this->assertNull(UniversalButtons::photoFolder('../etc'));
+		$this->assertNull(UniversalButtons::photoFolder('a/../../x'));
+		$this->assertNull(UniversalButtons::photoFolder('.hidden'));
+		$this->assertNull(UniversalButtons::photoFolder('a//b'));
+		$this->assertNull(UniversalButtons::photoFolder('a;b'));
+	}
+
+	public function testMediaFolderFieldAndRequestUseConfiguredFolder(): void
+	{
+		$variable = $this->photoVariable(array('photosource' => 'mediafolder', 'photofolder' => 'Zee'));
+		$plugin   = $this->photoPlugin(array($this->dialog(array('variables' => array($variable)))));
+		$plugin->imagesPath = $this->images();
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+		$this->assertSame('mediafolder', $field['source']);
+		$this->assertSame('Zee', $field['folder']);
+
+		$this->app->input->data = array('abc123' => '1', 'source' => 'mediafolder', 'folder' => 'Zee');
+		$this->assertCount(2, $plugin->photoRequest()['items']);
+
+		// Another folder than the button's is refused
+		$this->app->input->data = array('abc123' => '1', 'source' => 'mediafolder', 'folder' => '');
+		$this->expectExceptionCode(403);
+		$plugin->photoRequest();
+	}
+
+	// --- photo finder: Phoca Gallery ------------------------------------
+
+	public function testPhocaQueryFiltersAndQuotes(): void
+	{
+		$sql = UniversalButtons::phocaGalleryQuery(new FakeDatabase(), "it's", array(1, '3 OR 1=1'));
+
+		$this->assertStringContainsString('FROM #__phocagallery AS a INNER JOIN #__phocagallery_categories AS c ON c.id = a.catid', $sql);
+		$this->assertStringContainsString('a.published = 1 AND a.approved = 1 AND c.published = 1 AND c.approved = 1 AND c.access IN (1,3)', $sql);
+		$this->assertStringContainsString("a.title LIKE '%it\\'s%'", $sql);
+		$this->assertStringContainsString('#__phocagallery_tags_ref AS r', $sql);
+		$this->assertStringContainsString('r.imgid = a.id', $sql);
+		$this->assertStringNotContainsString('1=1', $sql);
+		$this->assertStringContainsString('OR a.id = 12)', UniversalButtons::phocaGalleryQuery(new FakeDatabase(), '12', array(1)));
+		$this->assertStringNotContainsString('LIKE', UniversalButtons::phocaGalleryQuery(new FakeDatabase(), '', array(1)));
+	}
+
+	public function testPhocaItemPathsAndTag(): void
+	{
+		$this->assertSame(array(
+			'id' => 7, 'title' => 'Zee', 'thumb' => '/test/images/phocagallery/vakantie%202024/thumbs/phoca_thumb_m_zee%201.jpg',
+			'url' => 'images/phocagallery/vakantie 2024/zee 1.jpg', 'tag' => '{phocagallery view=category|categoryid=3|imageid=7}',
+		), UniversalButtons::phocaGalleryItem(array('id' => '7', 'catid' => '3', 'title' => 'Zee', 'filename' => 'vakantie 2024/zee 1.jpg'), '/test'));
+
+		$this->assertSame('/images/phocagallery/thumbs/phoca_thumb_m_a.jpg',
+			UniversalButtons::phocaGalleryItem(array('id' => 1, 'catid' => 1, 'title' => 'A', 'filename' => 'a.jpg'), '')['thumb']);
+	}
+
+	public function testPhocaExternalImageUsesExternalUrls(): void
+	{
+		$item = UniversalButtons::phocaGalleryItem(array('id' => 2, 'catid' => 1, 'title' => 'Ext', 'filename' => '', 'extm' => 'https://x.test/m.jpg', 'extl' => 'https://x.test/l.jpg'), '');
+
+		$this->assertSame('https://x.test/m.jpg', $item['thumb']);
+		$this->assertSame('https://x.test/l.jpg', $item['url']);
+	}
+
+	public function testPhocaSearchThroughTheEndpoint(): void
+	{
+		$db       = new FakeDatabase();
+		$db->rows = array(array('id' => 5, 'catid' => 2, 'title' => 'Bos', 'filename' => 'b/bos.jpg', 'extm' => '', 'extl' => ''));
+		$plugin   = $this->photoPlugin(array($this->dialog(array('variables' => array($this->photoVariable(array('photosource' => 'phocagallery', 'photooutput' => 'tag')))))), $db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+		$this->assertSame(array('phocagallery', 'tag'), array($field['source'], $field['output']));
+
+		$this->app->input->data = array('abc123' => '1', 'source' => 'phocagallery', 'q' => 'bos');
+		$result = $plugin->photoRequest();
+
+		$this->assertStringContainsString('#__phocagallery AS a', $db->query);
+		$this->assertSame('{phocagallery view=category|categoryid=2|imageid=5}', $result['items'][0]['tag']);
+	}
 }

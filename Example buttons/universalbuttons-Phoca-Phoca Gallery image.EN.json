@@ -1,0 +1,31 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "Phoca Gallery image",
+      "Buttonicon": "image",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "%1",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Image",
+          "fieldtype": "photo",
+          "photosource": "phocagallery",
+          "photooutput": "tag",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "JoomGallery image tag",
+      "Buttonicon": "image",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "{joomgallery:%1 type=%2[[|align=%3]][[|float=%4]][[|linked=%5]]}",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Image",
+          "fieldtype": "photo",
+          "photosource": "joomgallery",
+          "photooutput": "id",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Size",
+          "fieldtype": "list",
+          "listoptions": "detail=Detail\nthumbnail=Thumbnail\noriginal=Original",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "detail",
+          "required": "1"
+        },
+        "variables2": {
+          "Variablelabel": "Alignment",
+          "fieldtype": "list",
+          "listoptions": "=(default)\nleft=Left\ncenter=Center\nright=Right",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables3": {
+          "Variablelabel": "Text next to image (float)",
+          "fieldtype": "list",
+          "listoptions": "=(default, yes)\n0=No",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables4": {
+          "Variablelabel": "Link to full size",
+          "fieldtype": "list",
+          "listoptions": "=(default, yes)\n0=No",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    },
+    "buttons1": {
+      "Buttonlabel": "JoomGallery category tag",
+      "Buttonicon": "images",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "{joomgallerycat:%1 [[columns=%2]][[|limit=%3]]}",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Category",
+          "fieldtype": "dblist",
+          "listoptions": "",
+          "query": "SELECT id AS value, CONCAT(REPEAT('- ', level - 1), title, ' (#', id, ')') AS text FROM #__joomgallery_categories WHERE level > 0 AND published = 1 ORDER BY lft",
+          "separator": ",",
+          "searchable": "1",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Columns (empty = JoomGallery setting)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables2": {
+          "Variablelabel": "Max number of images (empty = JoomGallery setting)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    }
+  }
+}
