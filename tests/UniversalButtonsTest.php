@@ -584,4 +584,55 @@ final class UniversalButtonsTest extends TestCase
 		$this->expectExceptionCode(403);
 		$plugin->photoRequest();
 	}
+
+	// --- photo finder: Phoca Gallery ------------------------------------
+
+	public function testPhocaQueryFiltersAndQuotes(): void
+	{
+		$sql = UniversalButtons::phocaGalleryQuery(new FakeDatabase(), "it's", array(1, '3 OR 1=1'));
+
+		$this->assertStringContainsString('FROM #__phocagallery AS a INNER JOIN #__phocagallery_categories AS c ON c.id = a.catid', $sql);
+		$this->assertStringContainsString('a.published = 1 AND a.approved = 1 AND c.published = 1 AND c.approved = 1 AND c.access IN (1,3)', $sql);
+		$this->assertStringContainsString("a.title LIKE '%it\\'s%'", $sql);
+		$this->assertStringContainsString('#__phocagallery_tags_ref AS r', $sql);
+		$this->assertStringContainsString('r.imgid = a.id', $sql);
+		$this->assertStringNotContainsString('1=1', $sql);
+		$this->assertStringContainsString('OR a.id = 12)', UniversalButtons::phocaGalleryQuery(new FakeDatabase(), '12', array(1)));
+		$this->assertStringNotContainsString('LIKE', UniversalButtons::phocaGalleryQuery(new FakeDatabase(), '', array(1)));
+	}
+
+	public function testPhocaItemPathsAndTag(): void
+	{
+		$this->assertSame(array(
+			'id' => 7, 'title' => 'Zee', 'thumb' => '/test/images/phocagallery/vakantie%202024/thumbs/phoca_thumb_m_zee%201.jpg',
+			'url' => 'images/phocagallery/vakantie 2024/zee 1.jpg', 'tag' => '{phocagallery view=category|categoryid=3|imageid=7}',
+		), UniversalButtons::phocaGalleryItem(array('id' => '7', 'catid' => '3', 'title' => 'Zee', 'filename' => 'vakantie 2024/zee 1.jpg'), '/test'));
+
+		$this->assertSame('/images/phocagallery/thumbs/phoca_thumb_m_a.jpg',
+			UniversalButtons::phocaGalleryItem(array('id' => 1, 'catid' => 1, 'title' => 'A', 'filename' => 'a.jpg'), '')['thumb']);
+	}
+
+	public function testPhocaExternalImageUsesExternalUrls(): void
+	{
+		$item = UniversalButtons::phocaGalleryItem(array('id' => 2, 'catid' => 1, 'title' => 'Ext', 'filename' => '', 'extm' => 'https://x.test/m.jpg', 'extl' => 'https://x.test/l.jpg'), '');
+
+		$this->assertSame('https://x.test/m.jpg', $item['thumb']);
+		$this->assertSame('https://x.test/l.jpg', $item['url']);
+	}
+
+	public function testPhocaSearchThroughTheEndpoint(): void
+	{
+		$db       = new FakeDatabase();
+		$db->rows = array(array('id' => 5, 'catid' => 2, 'title' => 'Bos', 'filename' => 'b/bos.jpg', 'extm' => '', 'extl' => ''));
+		$plugin   = $this->photoPlugin(array($this->dialog(array('variables' => array($this->photoVariable(array('photosource' => 'phocagallery', 'photooutput' => 'tag')))))), $db);
+
+		$field = $plugin->buildButtons()[0]->getOptions()['variables'][0];
+		$this->assertSame(array('phocagallery', 'tag'), array($field['source'], $field['output']));
+
+		$this->app->input->data = array('abc123' => '1', 'source' => 'phocagallery', 'q' => 'bos');
+		$result = $plugin->photoRequest();
+
+		$this->assertStringContainsString('#__phocagallery AS a', $db->query);
+		$this->assertSame('{phocagallery view=category|categoryid=2|imageid=5}', $result['items'][0]['tag']);
+	}
 }

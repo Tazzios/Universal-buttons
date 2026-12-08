@@ -27,6 +27,8 @@ test('photoValue gives id, url or title', async () => {
   assert.strictEqual(photoValue(item, 'url'), 'index.php?id=7');
   assert.strictEqual(photoValue(item, 'title'), 'Strand');
   assert.strictEqual(photoValue(item, 'thumb'), '7', 'unknown output is the id');
+  assert.strictEqual(photoValue(item, 'tag'), '7', 'a source without tags gives the id');
+  assert.strictEqual(photoValue({ ...item, tag: '{phocagallery view=category|categoryid=2|imageid=7}' }, 'tag'), '{phocagallery view=category|categoryid=2|imageid=7}');
   assert.strictEqual(photoValue(null, 'id'), '');
 });
 

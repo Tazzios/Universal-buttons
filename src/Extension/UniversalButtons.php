@@ -56,7 +56,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     /**
      * Sources of the photo finder field, the first is the default.
      */
-    public const PHOTO_SOURCES = ['joomgallery', 'mediafolder'];
+    public const PHOTO_SOURCES = ['joomgallery', 'mediafolder', 'phocagallery'];
 
     /**
      * Files the media folder source shows.
@@ -71,7 +71,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     /**
      * What a photo finder field gives the code, the first is the default.
      */
-    public const PHOTO_OUTPUTS = ['id', 'url', 'title'];
+    public const PHOTO_OUTPUTS = ['id', 'url', 'title', 'tag'];
 
     /**
      * Photos per page of the photo finder.
@@ -582,6 +582,11 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 $sql = self::joomGalleryQuery($db, $term, $viewLevels);
                 break;
 
+            case 'phocagallery':
+                $db  = $this->getDatabase();
+                $sql = self::phocaGalleryQuery($db, $term, $viewLevels);
+                break;
+
             case 'mediafolder':
                 return self::searchMediaFolder($this->imagesRoot(), $folder, $term, $page, Uri::root(true));
 
@@ -597,16 +602,93 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
         $items = [];
 
         foreach (\array_slice($rows, 0, self::PHOTO_PAGE_SIZE) as $row) {
-            $id      = (int) $row['id'];
-            $items[] = [
-                'id'    => $id,
-                'title' => (string) $row['title'],
-                'thumb' => $root . '/index.php?option=com_joomgallery&view=image&format=raw&type=thumbnail&id=' . $id,
-                'url'   => 'index.php?option=com_joomgallery&view=image&format=raw&type=detail&id=' . $id,
-            ];
+            $items[] = $source === 'phocagallery' ? self::phocaGalleryItem($row, $root) : self::joomGalleryItem($row, $root);
         }
 
         return ['items' => $items, 'more' => $more, 'page' => $page];
+    }
+
+    private static function joomGalleryItem(array $row, string $root): array
+    {
+        $id = (int) $row['id'];
+
+        return [
+            'id'    => $id,
+            'title' => (string) $row['title'],
+            'thumb' => $root . '/index.php?option=com_joomgallery&view=image&format=raw&type=thumbnail&id=' . $id,
+            'url'   => 'index.php?option=com_joomgallery&view=image&format=raw&type=detail&id=' . $id,
+        ];
+    }
+
+    /**
+     * Phoca Gallery keeps "folder/img.jpg" relative to images/phocagallery/, the
+     * medium thumbnail is folder/thumbs/phoca_thumb_m_img.jpg. External images
+     * (no filename) have their thumbnail and large image urls in extm and extl.
+     * The tag is the article tag of the Phoca Gallery content plugin.
+     */
+    public static function phocaGalleryItem(array $row, string $root): array
+    {
+        $id       = (int) $row['id'];
+        $catid    = (int) $row['catid'];
+        $filename = trim(str_replace('\\', '/', (string) ($row['filename'] ?? '')), '/');
+        $encode   = function ($path) {
+            return implode('/', array_map('rawurlencode', explode('/', $path)));
+        };
+
+        if ($filename !== '') {
+            $dir   = \dirname($filename);
+            $thumb = $root . '/' . $encode('images/phocagallery/' . ($dir === '.' ? '' : $dir . '/') . 'thumbs/phoca_thumb_m_' . basename($filename));
+            $url   = 'images/phocagallery/' . $filename;
+        } else {
+            $thumb = (string) ($row['extm'] ?? '');
+            $url   = (string) ($row['extl'] ?? '');
+        }
+
+        return [
+            'id'    => $id,
+            'title' => (string) $row['title'],
+            'thumb' => $thumb,
+            'url'   => $url,
+            'tag'   => '{phocagallery view=category|categoryid=' . $catid . '|imageid=' . $id . '}',
+        ];
+    }
+
+    /**
+     * Published, approved Phoca Gallery images in a published, approved category
+     * the user may view (images have no access level of their own), newest
+     * first. Term: title and tags, a number also the ID.
+     */
+    public static function phocaGalleryQuery($db, string $term, array $viewLevels): string
+    {
+        $levels = implode(',', array_map('intval', $viewLevels ?: [1]));
+        $where  = [
+            'a.published = 1',
+            'a.approved = 1',
+            'c.published = 1',
+            'c.approved = 1',
+            'c.access IN (' . $levels . ')',
+        ];
+
+        if ($term !== '') {
+            $like  = $db->quote('%' . $db->escape($term, true) . '%', false);
+            $match = [
+                'a.title LIKE ' . $like,
+                'EXISTS (SELECT 1 FROM #__phocagallery_tags_ref AS r'
+                    . ' INNER JOIN #__phocagallery_tags AS t ON t.id = r.tagid'
+                    . ' WHERE r.imgid = a.id AND t.published = 1 AND t.title LIKE ' . $like . ')',
+            ];
+
+            if (ctype_digit($term)) {
+                $match[] = 'a.id = ' . (int) $term;
+            }
+
+            $where[] = '(' . implode(' OR ', $match) . ')';
+        }
+
+        return 'SELECT a.id, a.catid, a.title, a.filename, a.extm, a.extl FROM #__phocagallery AS a'
+            . ' INNER JOIN #__phocagallery_categories AS c ON c.id = a.catid'
+            . ' WHERE ' . implode(' AND ', $where)
+            . ' ORDER BY a.id DESC';
     }
 
     /**

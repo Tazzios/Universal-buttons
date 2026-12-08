@@ -165,7 +165,12 @@ export function photoValue(item, output) {
     return '';
   }
 
-  const value = ['id', 'url', 'title'].includes(output) ? item[output] : item.id;
+  let value = ['id', 'url', 'title', 'tag'].includes(output) ? item[output] : item.id;
+
+  // A source without this output (e.g. no tag) gives the id
+  if (value === undefined || value === null) {
+    value = item.id;
+  }
 
   return value === undefined || value === null ? '' : String(value);
 }
