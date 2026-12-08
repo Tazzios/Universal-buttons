@@ -35,13 +35,14 @@
         },
         "variables2": {
           "Variablelabel": "Image size",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         }
       }
     },
@@ -68,13 +69,14 @@
         },
         "variables1": {
           "Variablelabel": "Number (top)",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         },
         "variables2": {
           "Variablelabel": "Order",
@@ -98,13 +100,14 @@
         },
         "variables4": {
           "Variablelabel": "Image size",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         }
       }
     }

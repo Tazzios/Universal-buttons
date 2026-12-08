@@ -35,13 +35,14 @@
         },
         "variables2": {
           "Variablelabel": "Afbeeldingsgrootte",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         }
       }
     },
@@ -68,13 +69,14 @@
         },
         "variables1": {
           "Variablelabel": "Aantal (top)",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         },
         "variables2": {
           "Variablelabel": "Volgorde",
@@ -98,13 +100,14 @@
         },
         "variables4": {
           "Variablelabel": "Afbeeldingsgrootte",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         }
       }
     }

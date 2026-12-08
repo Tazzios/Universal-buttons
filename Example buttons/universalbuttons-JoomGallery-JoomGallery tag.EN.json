@@ -27,7 +27,7 @@
         },
         "variables1": {
           "Variablelabel": "Size",
-          "fieldtype": "list",
+          "fieldtype": "radio",
           "listoptions": "detail=Detail\nthumbnail=Thumbnail\noriginal=Original",
           "query": "",
           "separator": ",",
@@ -47,7 +47,7 @@
         },
         "variables3": {
           "Variablelabel": "Text next to image (float)",
-          "fieldtype": "list",
+          "fieldtype": "radio",
           "listoptions": "=(default, yes)\n0=No",
           "query": "",
           "separator": ",",
@@ -57,7 +57,7 @@
         },
         "variables4": {
           "Variablelabel": "Link to full size",
-          "fieldtype": "list",
+          "fieldtype": "radio",
           "listoptions": "=(default, yes)\n0=No",
           "query": "",
           "separator": ",",
@@ -90,23 +90,25 @@
         },
         "variables1": {
           "Variablelabel": "Columns (empty = JoomGallery setting)",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         },
         "variables2": {
           "Variablelabel": "Max number of images (empty = JoomGallery setting)",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         }
       }
     }

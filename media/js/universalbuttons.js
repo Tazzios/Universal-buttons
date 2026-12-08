@@ -111,7 +111,7 @@ function createCheckboxes(variable) {
   const separator = variable.separator === undefined ? ',' : String(variable.separator);
   const radio = variable.type === 'radio';
   const values = radio ? [String(variable.value)] : String(variable.value).split(separator).map((v) => v.trim());
-  const preset = String(variable.value) === '' ? [] : values;
+  const preset = !radio && String(variable.value) === '' ? [] : values;
   const boxes = [];
 
   group.className = 'ub-checkboxes';

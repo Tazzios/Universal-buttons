@@ -27,7 +27,7 @@
         },
         "variables1": {
           "Variablelabel": "Size shown",
-          "fieldtype": "list",
+          "fieldtype": "radio",
           "listoptions": "thumbnail=Thumbnail\ndetail=Detail\noriginal=Original",
           "query": "",
           "separator": ",",

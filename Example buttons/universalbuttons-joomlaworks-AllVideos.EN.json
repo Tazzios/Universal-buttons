@@ -35,27 +35,29 @@
         },
         "variables2": {
           "Variablelabel": "Width (empty = default)",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         },
         "variables3": {
           "Variablelabel": "Height (empty = default)",
-          "fieldtype": "text",
+          "fieldtype": "number",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "numbermin": "1"
         },
         "variables4": {
           "Variablelabel": "Autoplay",
-          "fieldtype": "list",
+          "fieldtype": "radio",
           "listoptions": "=(default)\n1=On",
           "query": "",
           "separator": ",",
