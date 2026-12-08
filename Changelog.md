@@ -1,3 +1,9 @@
+Unreleased  
+New: Field type photo finder: search box and a grid of thumbnails, value is the ID, URL or title of the chosen photo  
+New: Photo sources JoomGallery and Joomla media folder (images/ or a subfolder)  
+New: Example button and new-install preset "Image from media folder"  
+Changed: JoomGallery example buttons use the photo finder  
+
 V2.0.0 December 2026  
 Changed: Joomla 6 plugin structure (services/, src/, media/, namespace)  
 Changed: One dialog with all input fields instead of a prompt per variable  

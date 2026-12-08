@@ -1,0 +1,62 @@
+{
+  "format": "universalbuttons",
+  "version": 1,
+  "buttons": {
+    "buttons0": {
+      "Buttonlabel": "Image from media folder",
+      "Buttonicon": "image",
+      "usergroups": [],
+      "style": "1",
+      "url": "",
+      "Componentonly": "1",
+      "popupwidth": "800",
+      "popupheight": "800",
+      "code": "<img src=\"%1\" alt=\"%2\"[[ width=\"%3\"]][[ style=\"%4\"]]>",
+      "variables": {
+        "variables0": {
+          "Variablelabel": "Image",
+          "fieldtype": "photo",
+          "photosource": "mediafolder",
+          "photofolder": "",
+          "photooutput": "url",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "1"
+        },
+        "variables1": {
+          "Variablelabel": "Alternative text (describe the image)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables2": {
+          "Variablelabel": "Width in pixels (empty = original size)",
+          "fieldtype": "text",
+          "listoptions": "",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        },
+        "variables3": {
+          "Variablelabel": "Alignment",
+          "fieldtype": "list",
+          "listoptions": "=(none)\nfloat: left; margin: 0 10px 10px 0;=Left, text flows around\nfloat: right; margin: 0 0 10px 10px;=Right, text flows around\ndisplay: block; margin: 0 auto 10px;=Center",
+          "query": "",
+          "separator": ",",
+          "searchable": "0",
+          "variabledefault": "",
+          "required": "0"
+        }
+      }
+    }
+  }
+}

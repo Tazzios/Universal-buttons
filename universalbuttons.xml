@@ -70,6 +70,21 @@
 									<option value="multilist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_MULTILIST</option>
 									<option value="dblist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBLIST</option>
 									<option value="dbmultilist">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_DBMULTILIST</option>
+									<option value="photo">PLG_EDITORS-XTD_UNIVERSALBUTTONS_FIELDTYPE_PHOTO</option>
+								</field>
+								<field name="photosource" type="list" default="joomgallery" showon="fieldtype:photo"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOSOURCE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOSOURCE_DESC">
+									<option value="joomgallery">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOSOURCE_JOOMGALLERY</option>
+									<option value="mediafolder">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOSOURCE_MEDIAFOLDER</option>
+								</field>
+								<field name="photofolder" type="folderlist" directory="images" recursive="true" hide_none="true" hide_default="false" default=""
+									showon="fieldtype:photo[AND]photosource:mediafolder"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOFOLDER_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOFOLDER_DESC" />
+								<field name="photooutput" type="list" default="id" showon="fieldtype:photo"
+									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_DESC">
+									<option value="id">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_ID</option>
+									<option value="url">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_URL</option>
+									<option value="title">PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTOOUTPUT_TITLE</option>
 								</field>
 								<field name="listoptions" type="textarea" default="" rows="4" showon="fieldtype:list,multilist"
 									label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_LISTOPTIONS_DESC" />

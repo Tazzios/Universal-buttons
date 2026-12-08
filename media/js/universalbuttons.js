@@ -71,6 +71,17 @@ const css = `
 .ub-dialog-search{margin-bottom:.25rem}
 .ub-checkboxes .form-check[hidden]{display:none}
 .ub-dialog-error{margin:.5rem 0 0;padding:.5rem .75rem}
+.ub-photo{margin:0;padding:0;border:0;min-width:0}
+.ub-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem;max-height:20rem;overflow:auto;padding:.25rem}
+.ub-photo-tile{display:flex;flex-direction:column;gap:.2rem;padding:.25rem;font-size:.75rem;line-height:1.2;text-align:center;color:inherit;background:none;border:2px solid transparent;border-radius:.3rem;cursor:pointer}
+.ub-photo-tile:hover{border-color:var(--border-color,#dee2e6)}
+.ub-photo-tile:focus-visible{outline:2px solid var(--focus,#2a69b8);outline-offset:1px}
+.ub-photo-tile[aria-selected=true]{border-color:var(--btn-primary-bg,#2a69b8);background:rgba(42,105,184,.08)}
+.ub-photo-tile img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:.2rem;background:rgba(0,0,0,.05)}
+.ub-photo-tile span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ub-photo-status{margin:.5rem 0 0}
+.ub-photo-status:empty{display:none}
+.ub-photo-more{margin-top:.5rem}
 .ub-dialog-field .form-control,.ub-dialog-field .form-select{display:block;box-sizing:border-box;width:100%;max-width:none}`;
 
 function addStyle() {
@@ -146,12 +157,201 @@ function createCheckboxes(variable) {
   return group;
 }
 
+/**
+ * What a photo field gives the code: the id, url or title of the chosen photo.
+ */
+export function photoValue(item, output) {
+  if (!item) {
+    return '';
+  }
+
+  const value = ['id', 'url', 'title'].includes(output) ? item[output] : item.id;
+
+  return value === undefined || value === null ? '' : String(value);
+}
+
+export function photoSearchUrl(endpoint, source, term, page, folder) {
+  const params = new URLSearchParams({ source: source || '', q: term || '', page: String(page || 1) });
+
+  if (folder) {
+    params.set('folder', folder);
+  }
+
+  return `${endpoint}${String(endpoint).includes('?') ? '&' : '?'}${params}`;
+}
+
+/**
+ * The result of com_ajax (format=json): {success, message, data: [result]}.
+ */
+export function photoResult(json) {
+  const result = json && json.success !== false && Array.isArray(json.data) ? json.data[0] : null;
+
+  if (!result || !Array.isArray(result.items)) {
+    throw new Error((json && json.message) || 'No photos');
+  }
+
+  return { items: result.items, more: !!result.more };
+}
+
+/**
+ * Photo finder: search box and a grid of thumbnails, loaded from the plugin's
+ * com_ajax endpoint. Click selects, double click or Enter selects and inserts.
+ * Behaves like one field: value is the chosen photo's id, url or title.
+ */
+function createPhoto(variable) {
+  const group = document.createElement('fieldset');
+  const search = document.createElement('input');
+  const grid = document.createElement('div');
+  const status = document.createElement('p');
+  const more = document.createElement('button');
+  let value = String(variable.value || '');
+  let page = 1;
+  let request = 0;
+  let timer = null;
+  let selected = null;
+
+  group.className = 'ub-photo';
+  search.type = 'search';
+  search.className = 'form-control ub-dialog-search';
+  search.placeholder = text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCH', 'Search');
+  search.setAttribute('aria-label', search.placeholder);
+  grid.className = 'ub-photo-grid';
+  grid.setAttribute('role', 'listbox');
+  status.className = 'ub-photo-status';
+  status.setAttribute('aria-live', 'polite');
+  more.type = 'button';
+  more.className = 'btn btn-secondary btn-sm ub-photo-more';
+  more.textContent = text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_MORE', 'More photos');
+  more.hidden = true;
+  group.append(search, grid, status, more);
+
+  const select = (tile, item) => {
+    if (selected) {
+      selected.setAttribute('aria-selected', 'false');
+    }
+
+    selected = tile;
+    tile.setAttribute('aria-selected', 'true');
+    value = photoValue(item, variable.output);
+    search.setCustomValidity('');
+  };
+
+  const addTile = (item) => {
+    const tile = document.createElement('button');
+    const img = document.createElement('img');
+    const caption = document.createElement('span');
+
+    tile.type = 'button';
+    tile.className = 'ub-photo-tile';
+    tile.setAttribute('role', 'option');
+    tile.title = `${item.title} (#${item.id})`;
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = item.thumb;
+    caption.textContent = item.title;
+    tile.append(img, caption);
+
+    const isPreset = value !== '' && photoValue(item, variable.output) === value;
+    tile.setAttribute('aria-selected', 'false');
+    if (isPreset && !selected) {
+      select(tile, item);
+    }
+
+    tile.addEventListener('click', () => select(tile, item));
+    tile.addEventListener('dblclick', () => {
+      select(tile, item);
+      group.ubSubmit();
+    });
+    tile.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        select(tile, item);
+        group.ubSubmit();
+      }
+    });
+    grid.appendChild(tile);
+  };
+
+  const load = (append) => {
+    const id = ++request;
+
+    page = append ? page + 1 : 1;
+    more.hidden = true;
+    status.textContent = '';
+    if (!append) {
+      grid.textContent = '';
+      selected = null;
+    }
+
+    fetch(photoSearchUrl(variable.endpoint, variable.source, search.value.trim(), page, variable.folder), {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => response.json())
+      .then((json) => {
+        if (id !== request) {
+          return;
+        }
+
+        const result = photoResult(json);
+        result.items.forEach(addTile);
+        more.hidden = !result.more;
+
+        if (!grid.children.length) {
+          status.textContent = text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_NONE', 'No photos found.');
+        }
+      })
+      .catch(() => {
+        if (id === request) {
+          status.textContent = text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_ERROR', 'The photos could not be loaded.');
+        }
+      });
+  };
+
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      clearTimeout(timer);
+      load(false);
+    }
+  });
+  search.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => load(false), 300);
+  });
+  more.addEventListener('click', () => load(true));
+
+  Object.defineProperty(group, 'value', { get: () => value });
+  Object.defineProperty(group, 'id', {
+    get: () => group.dataset.id || '',
+    set: (id) => {
+      group.dataset.id = id;
+      search.id = `${id}-search`;
+    },
+  });
+  group.ubSubmit = () => {};
+  group.focus = () => search.focus();
+  group.validate = () => {
+    if (variable.required && value === '') {
+      search.setCustomValidity(text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PHOTO_CHOOSE', 'Choose a photo.'));
+    }
+  };
+
+  load(false);
+
+  return group;
+}
+
 function createField(variable) {
   const type = variable.type || (String(variable.value).includes('\n') ? 'textarea' : 'text');
   let field;
 
   if (type === 'checkboxes') {
     return createCheckboxes(variable);
+  }
+
+  if (type === 'photo') {
+    return createPhoto(variable);
   }
 
   if (type === 'list') {
@@ -312,6 +512,10 @@ function buildForm(variables, onSubmit) {
 
     if (error) {
       wrap.appendChild(error);
+    }
+
+    if (field.ubSubmit) {
+      field.ubSubmit = submit;
     }
 
     form.appendChild(wrap);

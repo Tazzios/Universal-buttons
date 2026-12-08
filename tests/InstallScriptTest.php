@@ -14,10 +14,13 @@ final class InstallScriptTest extends TestCase
 	{
 		$params = json_decode(PlgEditorsXtdUniversalbuttonsInstallerScript::withPresets('{}', $this->presets()), true);
 
-		$this->assertSame(array('buttons0', 'buttons1'), array_keys($params['buttons']));
+		$this->assertSame(array('buttons0', 'buttons1', 'buttons2'), array_keys($params['buttons']));
 		$this->assertSame('Alert', $params['buttons']['buttons0']['Buttonlabel']);
 		$this->assertSame('Collapsible block', $params['buttons']['buttons1']['Buttonlabel']);
 		$this->assertIsArray($params['buttons']['buttons1']['variables']);
+		$this->assertSame('Image from media folder', $params['buttons']['buttons2']['Buttonlabel']);
+		$this->assertSame('photo', $params['buttons']['buttons2']['variables']['variables0']['fieldtype']);
+		$this->assertSame('mediafolder', $params['buttons']['buttons2']['variables']['variables0']['photosource']);
 	}
 
 	public function testEmptyParamsAreTreatedAsNew(): void
@@ -31,7 +34,7 @@ final class InstallScriptTest extends TestCase
 		$params = json_decode(PlgEditorsXtdUniversalbuttonsInstallerScript::withPresets('{"foo":"bar"}', $this->presets()), true);
 
 		$this->assertSame('bar', $params['foo']);
-		$this->assertCount(2, $params['buttons']);
+		$this->assertCount(3, $params['buttons']);
 	}
 
 	public function testExistingButtonsAreNeverChanged(): void

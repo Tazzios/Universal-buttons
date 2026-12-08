@@ -27,7 +27,7 @@ See the [wiki](https://github.com/Tazzios/Universal-buttons/wiki) for installati
 ## Examples
 [Demo website](https://famrodenburg.net/demo/)
 
-Ready-made buttons to import are in the [Example buttons](Example%20buttons) folder: Alert, Collapsible block, AllVideos, Tabs and Sliders, 2 Click OpenStreetMap and Community Builder profile/list. A new install starts with the Alert and Collapsible block buttons.
+Ready-made buttons to import are in the [Example buttons](Example%20buttons) folder: Alert, Collapsible block, AllVideos, Tabs and Sliders, 2 Click OpenStreetMap, Community Builder profile/list, JoomGallery image and tag (with the photo finder) and Image from media folder. A new install starts with the Alert, Collapsible block and Image from media folder buttons.
 
  - Create a help button with a work instruction in a popup
  - Create a button for a plugin without a button, for example a content plugin tag such as `{cbprofile username="admin"}`
