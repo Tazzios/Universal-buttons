@@ -4,6 +4,9 @@ New: Photo sources JoomGallery, Phoca Gallery and Joomla media folder (images/ o
 New: Phoca Gallery photo finder can give the complete article tag; example button "Phoca Gallery image"  
 New: Example button and new-install preset "Image from media folder"  
 Changed: JoomGallery example buttons use the photo finder  
+New: Field types switch, date (own date format), color, number (minimum, maximum, step), radio buttons and read-only text  
+Changed: Example buttons and presets use number fields, radio buttons and the photo finder  
+Changed: Field type list is sorted alphabetically  
 
 V2.0.0 December 2026  
 Changed: Joomla 6 plugin structure (services/, src/, media/, namespace)  

@@ -35,7 +35,7 @@
         },
         "variables2": {
           "Variablelabel": "Initial state",
-          "fieldtype": "list",
+          "fieldtype": "radio",
           "listoptions": "=Closed\nopen=Open",
           "query": "",
           "separator": ",",

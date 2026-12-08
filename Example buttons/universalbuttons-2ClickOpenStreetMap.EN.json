@@ -24,14 +24,17 @@
           "required": "1"
         },
         "variables1": {
-          "Variablelabel": "Preview image path (empty = default)",
-          "fieldtype": "text",
+          "Variablelabel": "Preview image (none chosen = default)",
+          "fieldtype": "photo",
           "listoptions": "",
           "query": "",
           "separator": ",",
           "searchable": "0",
           "variabledefault": "",
-          "required": "0"
+          "required": "0",
+          "photosource": "mediafolder",
+          "photofolder": "",
+          "photooutput": "url"
         },
         "variables2": {
           "Variablelabel": "Width (empty = default)",

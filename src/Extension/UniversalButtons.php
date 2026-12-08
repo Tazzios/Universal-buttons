@@ -304,7 +304,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     public static function buildDialogOptions($code, array $variables, $title = '', ?callable $loadQuery = null, string $photoEndpoint = ''): array
     {
         $fields = [];
-        $types  = ['text', 'textarea', 'list', 'multilist', 'dblist', 'dbmultilist', 'photo'];
+        $types  = ['text', 'textarea', 'list', 'multilist', 'dblist', 'dbmultilist', 'photo', 'switch', 'date', 'color', 'number', 'radio', 'readonly'];
 
         foreach ($variables as $variable) {
             $variable = (object) $variable;
@@ -313,7 +313,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 'label'    => (string) ($variable->Variablelabel ?? ''),
                 'value'    => (string) ($variable->variabledefault ?? ''),
                 'type'     => \in_array($type, $types, true) ? $type : '',
-                'required' => !empty($variable->required),
+                'required' => !empty($variable->required) && $type !== 'readonly',
             ];
 
             if ($field['type'] === 'photo') {
@@ -327,11 +327,32 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 }
             }
 
+            if ($field['type'] === 'switch') {
+                $on           = (string) ($variable->switchon ?? '');
+                $field['on']  = $on !== '' ? $on : '1';
+                $field['off'] = (string) ($variable->switchoff ?? '');
+            }
+
+            if ($field['type'] === 'date') {
+                $format          = trim((string) ($variable->dateformat ?? ''));
+                $field['format'] = $format !== '' ? $format : 'd-m-Y';
+            }
+
+            if ($field['type'] === 'number') {
+                foreach (['min' => 'numbermin', 'max' => 'numbermax', 'step' => 'numberstep'] as $key => $name) {
+                    $number = trim((string) ($variable->$name ?? ''));
+
+                    if (is_numeric($number)) {
+                        $field[$key] = $number;
+                    }
+                }
+            }
+
             if (\in_array($field['type'], ['list', 'multilist', 'dblist', 'dbmultilist'], true)) {
                 $field['searchable'] = !empty($variable->searchable);
             }
 
-            if ($field['type'] === 'list' || $field['type'] === 'multilist') {
+            if (\in_array($field['type'], ['list', 'multilist', 'radio'], true)) {
                 $field['options'] = self::parseListOptions($variable->listoptions ?? '');
             }
 
