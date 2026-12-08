@@ -28,11 +28,13 @@ Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineScript(
     "document.addEventListener('input',function(e){var d=e.target.closest('details.ub-collapsible');"
     . "if(!d||!/\\[(Variablelabel|Buttonlabel)\\]$/.test(e.target.name||''))return;"
     . "var s=d.querySelector(':scope>summary>.ub-collapsible-title');if(s)s.textContent=e.target.value||s.dataset.empty;});"
+    . "document.addEventListener('click',function(e){if(e.target.closest('.ub-collapsible-tools'))e.preventDefault();});"
 );
 Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
     'details.ub-collapsible{margin-bottom:.5rem;border:1px solid var(--border-color,#dee2e6);border-radius:.3rem}'
     . 'details.ub-collapsible>summary{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;cursor:pointer;font-weight:600}'
     . 'details.ub-collapsible>summary .ub-collapsible-type{font-weight:400;opacity:.7}'
+    . 'details.ub-collapsible>summary .ub-collapsible-tools{margin-inline-start:auto;font-weight:400}'
     . 'details.ub-collapsible>.ub-collapsible-body{padding:.75rem;border-top:1px solid var(--border-color,#dee2e6)}'
 );
 }
