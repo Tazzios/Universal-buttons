@@ -1,11 +1,8 @@
 V2.1.0 December 2026  
-New: Field type photo finder: search box and a grid of thumbnails, value is the ID, URL or title of the chosen photo  
+New: Field type photo finder to pick a photo from a gallery  
 New: Photo sources JoomGallery, Phoca Gallery and Joomla media folder (images/ or a subfolder)  
-New: Phoca Gallery photo finder can give the complete article tag; example button "Phoca Gallery image"  
-New: Example button and new-install preset "Image from media folder"  
-Changed: JoomGallery example buttons use the photo finder  
+New: Example buttons and new-install preset "Image from media folder" use the new field types and the photo finder  
 New: Field types switch, date (own date format), color, number (minimum, maximum, step), radio buttons and read-only text  
-Changed: Example buttons and presets use number fields, radio buttons and the photo finder  
 Changed: Field type list is sorted alphabetically  
 
 V2.0.0 December 2026  
