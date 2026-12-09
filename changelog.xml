@@ -3,6 +3,20 @@
 	<changelog>
 		<element>universalbuttons</element>
 		<type>plugin</type>
+		<version>2.1.0</version>
+		<addition>
+			<item>Field type photo finder to pick a photo from a gallery</item>
+			<item>Photo sources JoomGallery, Phoca Gallery and Joomla media folder (images/ or a subfolder)</item>
+			<item>Example buttons and new-install preset "Image from media folder" use the new field types and the photo finder</item>
+			<item>Field types switch, date (own date format), color, number (minimum, maximum, step), radio buttons and read-only text</item>
+		</addition>
+		<change>
+			<item>Field type list is sorted alphabetically</item>
+		</change>
+	</changelog>
+	<changelog>
+		<element>universalbuttons</element>
+		<type>plugin</type>
 		<version>1.6.0</version>
 		<addition>
 			<item>Joomla 6 native</item>
