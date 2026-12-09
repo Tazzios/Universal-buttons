@@ -1,4 +1,4 @@
-Unreleased  
+V2.1.0 December 2026  
 New: Field type photo finder: search box and a grid of thumbnails, value is the ID, URL or title of the chosen photo  
 New: Photo sources JoomGallery, Phoca Gallery and Joomla media folder (images/ or a subfolder)  
 New: Phoca Gallery photo finder can give the complete article tag; example button "Phoca Gallery image"  

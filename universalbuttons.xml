@@ -7,7 +7,7 @@
     <license>GNU/GPLv3 www.gnu.org/licenses/gpl-3.0.html</license>
     <authorEmail></authorEmail>
     <authorUrl>https://github.com/Tazzios</authorUrl>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <description>PLG_EDITORS-XTD_UNIVERSALBUTTONS_XML_DESCRIPTION</description>
     <scriptfile>script.php</scriptfile>
     <namespace path="src">Tazzios\Plugin\EditorsXtd\UniversalButtons</namespace>
