@@ -222,6 +222,12 @@ final class UniversalButtonsTest extends TestCase
 		$this->assertFalse($options['variables'][0]['required']);
 	}
 
+	public function testPreviewOptionOnlyWhenEnabled(): void
+	{
+		$this->assertArrayNotHasKey('preview', UniversalButtons::buildDialogOptions('%1', array()));
+		$this->assertTrue(UniversalButtons::buildDialogOptions('%1', array(), '', null, '', true)['preview']);
+	}
+
 	public function testAllXmlLanguageKeysAreTranslated(): void
 	{
 		preg_match_all('/PLG_EDITORS-XTD_UNIVERSALBUTTONS_[A-Z_]+/', file_get_contents(__DIR__ . '/../universalbuttons.xml'), $m);

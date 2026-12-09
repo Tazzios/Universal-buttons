@@ -71,6 +71,7 @@ const css = `
 .ub-dialog-search{margin-bottom:.25rem}
 .ub-checkboxes .form-check[hidden]{display:none}
 .ub-dialog-error{margin:.5rem 0 0;padding:.5rem .75rem}
+.ub-preview-code{margin:0;padding:.5rem .75rem;max-height:10rem;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.85rem;background:rgba(0,0,0,.05);border:1px solid var(--border-color,#dee2e6);border-radius:.3rem}
 .ub-photo{margin:0;padding:0;border:0;min-width:0}
 .ub-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem;max-height:20rem;overflow:auto;padding:.25rem}
 .ub-photo-tile{display:flex;flex-direction:column;gap:.2rem;padding:.25rem;font-size:.75rem;line-height:1.2;text-align:center;color:inherit;background:none;border:2px solid transparent;border-radius:.3rem;cursor:pointer}
@@ -534,7 +535,7 @@ function createSearch(field) {
  * Form with one field per variable. Enter in a single line field submits.
  * Required fields must be filled in before the form submits.
  */
-function buildForm(variables, onSubmit) {
+function buildForm(variables, onSubmit, code) {
   const form = document.createElement('form');
   const fields = [];
   const prefix = `ub-field-${Date.now()}-`;
@@ -616,6 +617,30 @@ function buildForm(variables, onSubmit) {
     fields.push(field);
   });
 
+  const values = () => fields.map((field) => (field.ubFormat ? field.ubFormat(field.value) : field.value));
+
+  if (typeof code === 'string') {
+    const wrap = document.createElement('div');
+    const label = document.createElement('div');
+    const pre = document.createElement('pre');
+    const update = () => {
+      pre.textContent = fill(code, values());
+    };
+
+    wrap.className = 'ub-dialog-field ub-preview';
+    label.className = 'form-label';
+    label.textContent = text('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PREVIEW', 'Preview');
+    pre.className = 'ub-preview-code';
+    pre.setAttribute('aria-live', 'polite');
+    wrap.append(label, pre);
+    form.appendChild(wrap);
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    // Photo tiles do not fire input events
+    form.addEventListener('click', () => setTimeout(update, 0));
+    update();
+  }
+
   return {
     form,
     submit,
@@ -628,7 +653,7 @@ function buildForm(variables, onSubmit) {
         }
       }
     },
-    values: () => fields.map((field) => (field.ubFormat ? field.ubFormat(field.value) : field.value)),
+    values,
   };
 }
 
@@ -638,7 +663,7 @@ function ask(options, done) {
   const form = buildForm(options.variables, () => {
     values = form.values();
     popup.close();
-  });
+  }, options.preview ? String(options.code) : undefined);
 
   addStyle();
 
@@ -693,7 +718,9 @@ JoomlaEditorButton.registerAction('universalbuttons', (editor, options) => {
     return;
   }
 
-  ask({ textHeader: options.textHeader, variables }, (values) => {
+  ask({
+    textHeader: options.textHeader, variables, code: options.code, preview: options.preview,
+  }, (values) => {
     editor.replaceSelection(fill(options.code, values));
   });
 });
