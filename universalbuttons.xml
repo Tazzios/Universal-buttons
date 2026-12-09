@@ -56,6 +56,11 @@
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPHEIGHT_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_POPUPSIZE_DESC" />
 						<field name="code" type="textarea" default="" rows="6" filter="raw" showon="style:1"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_CODE_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_CODE_DESC" />
+						<field name="preview" type="radio" default="0" layout="joomla.form.field.radio.switcher" showon="style:1"
+							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PREVIEW_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_PREVIEW_DESC">
+							<option value="0">JNO</option>
+							<option value="1">JYES</option>
+						</field>
 						<field name="variables" type="collapsiblesubform" multiple="true" min="0" max="20" showon="style:1"
 							label="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLES_LABEL" description="PLG_EDITORS-XTD_UNIVERSALBUTTONS_VARIABLES_DESC">
 							<form>

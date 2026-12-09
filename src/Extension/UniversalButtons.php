@@ -195,7 +195,8 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
                 (array) ($value->variables ?? []),
                 $value->Buttonlabel ?? '',
                 [$this, 'loadQueryOptions'],
-                $this->photoEndpoint()
+                $this->photoEndpoint(),
+                !empty($value->preview)
             )
         );
     }
@@ -229,6 +230,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
         $wa->useScript(self::SCRIPT_ASSET);
 
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_INSERT');
+        Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_PREVIEW');
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_CHOOSE_ONE');
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_SEARCH');
         Text::script('PLG_EDITORS-XTD_UNIVERSALBUTTONS_NEW_WINDOW');
@@ -301,7 +303,7 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     /**
      * Options for the "universalbuttons" action: the code and one field per variable.
      */
-    public static function buildDialogOptions($code, array $variables, $title = '', ?callable $loadQuery = null, string $photoEndpoint = ''): array
+    public static function buildDialogOptions($code, array $variables, $title = '', ?callable $loadQuery = null, string $photoEndpoint = '', bool $preview = false): array
     {
         $fields = [];
         $types  = ['text', 'textarea', 'list', 'multilist', 'dblist', 'dbmultilist', 'photo', 'switch', 'date', 'color', 'number', 'radio', 'readonly'];
@@ -384,11 +386,17 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
             $fields[] = $field;
         }
 
-        return [
+        $options = [
             'textHeader' => (string) $title,
             'code'       => (string) $code,
             'variables'  => $fields,
         ];
+
+        if ($preview) {
+            $options['preview'] = true;
+        }
+
+        return $options;
     }
 
     /**
