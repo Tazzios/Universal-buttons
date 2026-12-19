@@ -516,12 +516,24 @@ final class UniversalButtonsTest extends TestCase
 
 		$this->assertStringContainsString('i.published = 1', $sql);
 		$this->assertStringContainsString('i.approved = 1', $sql);
-		$this->assertStringContainsString('c.published = 1', $sql);
 		$this->assertStringContainsString('i.access IN (1,5)', $sql);
 		$this->assertStringContainsString("i.title LIKE '%it\\'s 50\\%\\_%'", $sql);
 		$this->assertStringContainsString('#__joomgallery_tags_ref', $sql);
 		$this->assertStringNotContainsString('1=1', $sql);
 		$this->assertStringNotContainsString('i.id =', $sql);
+	}
+
+	public function testPhotoQueryChecksTheCategoryAndAllParents(): void
+	{
+		$sql = UniversalButtons::joomGalleryQuery(new FakeDatabase(), '', array(1, 5));
+
+		// The category itself and every parent (nested set), not the root
+		$this->assertStringContainsString('NOT EXISTS (SELECT 1 FROM #__joomgallery_categories AS p WHERE p.lft <= c.lft AND p.rgt >= c.rgt AND p.level > 0', $sql);
+		$this->assertStringContainsString('p.published <> 1', $sql);
+		$this->assertStringContainsString('p.access NOT IN (1,5)', $sql);
+		$this->assertStringContainsString("p.password <> ''", $sql);
+		// Hidden images and categories stay selectable
+		$this->assertStringNotContainsString('hidden', $sql);
 	}
 
 	public function testPhotoQueryNumberAlsoMatchesId(): void

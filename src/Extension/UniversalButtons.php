@@ -797,9 +797,13 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
     }
 
     /**
-     * Published, approved JoomGallery images the user may view, in a published
-     * category, newest first. The term is searched in the title and the tags,
-     * a number also matches the ID. Values are quoted, view levels are integers.
+     * Published, approved JoomGallery images the user may view, newest first.
+     * The category and every parent category (nested set lft/rgt, the root has
+     * level 0) must be published, viewable and without password, like in
+     * JoomGallery itself. Hidden images and categories are allowed: they are
+     * left out of gallery lists but meant to be used by link, e.g. in articles.
+     * The term is searched in the title and the tags, a number also matches the
+     * ID. Values are quoted, view levels are integers.
      */
     public static function joomGalleryQuery($db, string $term, array $viewLevels): string
     {
@@ -807,9 +811,11 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
         $where  = [
             'i.published = 1',
             'i.approved = 1',
-            'c.published = 1',
             'i.access IN (' . $levels . ')',
-            'c.access IN (' . $levels . ')',
+            'NOT EXISTS (SELECT 1 FROM #__joomgallery_categories AS p'
+                . ' WHERE p.lft <= c.lft AND p.rgt >= c.rgt AND p.level > 0'
+                . ' AND (p.published <> 1 OR p.access NOT IN (' . $levels . ")"
+                . " OR (p.password IS NOT NULL AND p.password <> '')))",
         ];
 
         if ($term !== '') {
