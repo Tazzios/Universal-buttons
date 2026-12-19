@@ -1,3 +1,6 @@
+Unreleased  
+Fix: Photo finder (JoomGallery) also checks parent categories and leaves out password-protected categories  
+
 V2.1.0 December 2026  
 New: Field type photo finder to pick a photo from a gallery  
 New: Photo sources JoomGallery, Phoca Gallery and Joomla media folder (images/ or a subfolder)  
