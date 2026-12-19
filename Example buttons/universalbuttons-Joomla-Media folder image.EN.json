@@ -12,6 +12,7 @@
       "popupwidth": "800",
       "popupheight": "800",
       "code": "<img src=\"%1\" alt=\"%2\"[[ width=\"%3\"]][[ style=\"%4\"]]>",
+	  "preview": "1",
       "variables": {
         "variables0": {
           "Variablelabel": "Image",

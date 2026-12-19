@@ -13,7 +13,7 @@ Has your favorite content plugin no button? Create one yourself.
  - Unlimited buttons with one extension, each with its own label, icon and user groups
  - **Popup**: open a page of your site in a popup, with an icon to open it in a new window
  - **Dialog**: insert text or HTML; variables are asked in a dialog before inserting
- - Variable field types: text field, text area, list, list (multiple), database list, database list (multiple), photo finder, switch, date, color, number, radio buttons, read-only text
+ - Variable field types: text field, text area, list, list (multiple), database list, database list (multiple) (optionally in the order of checking), photo finder, switch, date, color, number, radio buttons, read-only text
  - Searchable lists and required fields
  - Optional parts with `[[ ]]`: left out when a variable is empty
  - Icon picker with the TinyMCE icons

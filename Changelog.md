@@ -1,5 +1,6 @@
 Unreleased  
 Fix: Photo finder (JoomGallery) also checks parent categories and leaves out password-protected categories  
+New: Values are inserted in the order they were checked list with multiple enabled
 
 V2.1.0 December 2026  
 New: Field type photo finder to pick a photo from a gallery  

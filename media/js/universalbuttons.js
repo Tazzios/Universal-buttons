@@ -103,6 +103,16 @@ function text(key, fallback) {
 }
 
 /**
+ * Keeps the order in which checkboxes were checked: a checked value is added at
+ * the end, an unchecked value is removed.
+ */
+export function trackOrder(order, value, checked) {
+  const rest = order.filter((v) => v !== value);
+
+  return checked ? [...rest, value] : rest;
+}
+
+/**
  * Group of checkboxes that behaves like one field: value is the checked values
  * joined with the separator, required means at least one checked.
  * With type radio it is a group of radio buttons: one value.
@@ -114,6 +124,10 @@ function createCheckboxes(variable) {
   const values = radio ? [String(variable.value)] : String(variable.value).split(separator).map((v) => v.trim());
   const preset = !radio && String(variable.value) === '' ? [] : values;
   const boxes = [];
+  const ordered = !radio && !!variable.ordered;
+  const known = (variable.options || []).map((option) => option.value);
+  // With ordered: values in the order they were checked, start with the default value order
+  let order = ordered ? preset.filter((v, i) => known.includes(v) && preset.indexOf(v) === i) : [];
 
   group.className = 'ub-checkboxes';
 
@@ -136,11 +150,14 @@ function createCheckboxes(variable) {
 
     // ids are set when the group gets its id
     box.dataset.index = i;
-    box.addEventListener('change', () => boxes[0].setCustomValidity(''));
+    box.addEventListener('change', () => {
+      boxes[0].setCustomValidity('');
+      order = trackOrder(order, box.value, box.checked);
+    });
   });
 
   Object.defineProperty(group, 'value', {
-    get: () => boxes.filter((box) => box.checked).map((box) => box.value).join(separator),
+    get: () => (ordered ? order : boxes.filter((box) => box.checked).map((box) => box.value)).join(separator),
   });
   Object.defineProperty(group, 'id', {
     get: () => group.dataset.id || '',
