@@ -361,12 +361,14 @@ final class UniversalButtons extends CMSPlugin implements SubscriberInterface, D
             if ($field['type'] === 'multilist') {
                 $field['type']      = 'checkboxes';
                 $field['separator'] = isset($variable->separator) ? (string) $variable->separator : ',';
+                $field['ordered']   = !empty($variable->ordered);
             }
 
             if ($field['type'] === 'dblist' || $field['type'] === 'dbmultilist') {
                 // Shown as a list or checkboxes in the dialog; on an error the dialog shows a message instead
                 if ($field['type'] === 'dbmultilist') {
                     $field['separator'] = isset($variable->separator) ? (string) $variable->separator : ',';
+                    $field['ordered']   = !empty($variable->ordered);
                 }
 
                 $field['type']    = $field['type'] === 'dbmultilist' ? 'checkboxes' : 'list';

@@ -26,3 +26,17 @@ test('formatDate formats a date field value', async () => {
   assert.strictEqual(formatDate('2026-03-05', '\\d\\a\\g j'), 'dag 5');
   assert.strictEqual(formatDate('', 'd-m-Y'), '');
 });
+
+test('trackOrder keeps the order of checking', async () => {
+  const { trackOrder } = await loadModule();
+
+  let order = [];
+  order = trackOrder(order, 'b', true);
+  order = trackOrder(order, 'a', true);
+  order = trackOrder(order, 'c', true);
+  assert.deepStrictEqual(order, ['b', 'a', 'c']);
+  order = trackOrder(order, 'a', false);
+  assert.deepStrictEqual(order, ['b', 'c']);
+  order = trackOrder(order, 'b', true);
+  assert.deepStrictEqual(order, ['c', 'b']);
+});

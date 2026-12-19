@@ -355,6 +355,17 @@ final class UniversalButtonsTest extends TestCase
 		$this->assertSame(array(array('value' => 'a', 'text' => 'A'), array('value' => 'b', 'text' => 'b')), $field['options']);
 	}
 
+	public function testMultiListOrderedOption(): void
+	{
+		$options = UniversalButtons::buildDialogOptions('%1 %2', array(
+			(object) array('fieldtype' => 'multilist', 'listoptions' => 'a', 'ordered' => '1'),
+			(object) array('fieldtype' => 'multilist', 'listoptions' => 'a'),
+		));
+
+		$this->assertTrue($options['variables'][0]['ordered']);
+		$this->assertFalse($options['variables'][1]['ordered']);
+	}
+
 	public function testSwitchGetsTextForOnAndOff(): void
 	{
 		$options = UniversalButtons::buildDialogOptions('%1 %2', array(

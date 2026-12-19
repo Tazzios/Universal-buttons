@@ -12,6 +12,7 @@
       "popupwidth": "800",
       "popupheight": "800",
       "code": "{joomgallery:%1 type=%2[[|align=%3]][[|float=%4]][[|linked=%5]]}",
+	  "preview": "1",
       "variables": {
         "variables0": {
           "Variablelabel": "Image",
@@ -77,6 +78,7 @@
       "popupwidth": "800",
       "popupheight": "800",
       "code": "{joomgallerycat:%1 [[columns=%2]][[|limit=%3]]}",
+	  "preview": "1",
       "variables": {
         "variables0": {
           "Variablelabel": "Category",

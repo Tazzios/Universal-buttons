@@ -12,6 +12,7 @@
       "popupwidth": "800",
       "popupheight": "800",
       "code": "{cbprofile username=\"%1\"[[ layout=%2]][[ imagewidth=%3 imageheight=%3]]}",
+	  "preview": "1",
       "variables": {
         "variables0": {
           "Variablelabel": "Users",
@@ -19,6 +20,7 @@
           "listoptions": "",
           "query": "SELECT username AS value, CONCAT(name, ' (', username, ')') AS text FROM #__users WHERE block = 0 ORDER BY name",
           "separator": "|",
+          "ordered": "1",
           "searchable": "1",
           "variabledefault": "",
           "required": "1"
@@ -56,6 +58,7 @@
       "popupwidth": "800",
       "popupheight": "800",
       "code": "{cbprofile cblistname=\"%1\"[[ top=%2]][[ order=%3]][[ layout=%4]][[ imagewidth=%5 imageheight=%5]]}",
+	  "preview": "1",
       "variables": {
         "variables0": {
           "Variablelabel": "CB list",

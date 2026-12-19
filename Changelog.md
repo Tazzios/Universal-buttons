@@ -1,3 +1,6 @@
+Unreleased  
+New: Option "Order of checking" for list (multiple) and database list (multiple): values are inserted in the order they were checked  
+
 V2.1.0 December 2026  
 New: Field type photo finder to pick a photo from a gallery  
 New: Photo sources JoomGallery, Phoca Gallery and Joomla media folder (images/ or a subfolder)  
